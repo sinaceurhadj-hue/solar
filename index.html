@@ -1,0 +1,4216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة المراقبة الذكية للطاقة الشمسية - الجزائر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --primary-light: #FF8A33;
+            --secondary: #0066CC;
+            --secondary-light: #3388DD;
+            --success: #00C853;
+            --warning: #FFB300;
+            --danger: #FF1744;
+            --dark: #1A1A2E;
+            --light: #F5F7FA;
+            --white: #FFFFFF;
+            --gray: #6B7280;
+            --gradient-orange: linear-gradient(135deg, #FF6B00 0%, #FF8A33 100%);
+            --gradient-blue: linear-gradient(135deg, #0066CC 0%, #3388DD 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+            position: relative;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        #registerPage form input,
+        #registerPage form select,
+        #registerPage form button {
+            pointer-events: auto !important;
+            z-index: 200 !important;
+        }
+
+        .login-page::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,107,0,0.1) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .login-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo i {
+            font-size: 60px;
+            color: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .login-logo h1 {
+            color: var(--dark);
+            font-size: 24px;
+            margin-top: 15px;
+        }
+
+        .login-logo p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255,107,0,0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient-orange);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,107,0,0.3);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            background: var(--gradient-blue);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,102,204,0.3);
+        }
+
+        .language-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .lang-btn {
+            padding: 8px 20px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark) 0%, #16213E 100%);
+            padding: 20px;
+            z-index: 1000;
+            transition: all 0.3s;
+            overflow-y: auto;
+        }
+
+        html[dir="ltr"] .sidebar {
+            right: auto;
+            left: 0;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+
+        .sidebar-logo i {
+            font-size: 40px;
+            color: var(--primary);
+        }
+
+        .sidebar-logo h2 {
+            color: white;
+            font-size: 18px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary);
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .nav-link i {
+            font-size: 20px;
+        }
+
+        .sidebar-user {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            background: rgba(255,23,68,0.2);
+            color: white;
+            border: 1px solid rgba(255,23,68,0.5);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,23,68,0.4);
+        }
+
+        .sidebar-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .user-avatar.citizen {
+            background: var(--secondary);
+        }
+
+        .user-details h4 {
+            color: white;
+            font-size: 16px;
+        }
+
+        .user-details p {
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+        }
+
+        .main-content {
+            margin-right: 280px;
+            padding: 30px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        html[dir="ltr"] .main-content {
+            margin-right: 0;
+            margin-left: 280px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 {
+            color: var(--dark);
+            font-size: 28px;
+        }
+
+        .header-title p {
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: none;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .header-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .header-btn i {
+            color: var(--dark);
+            font-size: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 18px;
+            height: 18px;
+            background: var(--danger);
+            border-radius: 50%;
+            color: white;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notifications-panel {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            width: 350px;
+            max-height: 400px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 2000;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .header-actions {
+            position: relative;
+        }
+
+        [dir="ltr"] .notifications-panel {
+            right: auto;
+            left: 0;
+        }
+
+        .notifications-panel.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notifications-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notifications-header h3 {
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .notifications-header button {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .notification-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #E5E7EB;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .notification-item:hover {
+            background: var(--light);
+        }
+
+        .notification-item.unread {
+            background: rgba(255,107,0,0.05);
+            border-right: 3px solid var(--primary);
+        }
+
+        .notification-item .notif-title {
+            color: var(--dark);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .notification-item .notif-body {
+            color: var(--gray);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .notification-item .notif-time {
+            color: rgba(107,114,128,0.6);
+            font-size: 11px;
+        }
+
+        .notification-item.new-report {
+            border-right: 3px solid var(--danger);
+        }
+
+        .notification-item.status-update {
+            border-right: 3px solid var(--success);
+        }
+
+        .no-notifications {
+            padding: 30px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .no-notifications i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.5;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        .status-dot.online { background: var(--success); }
+        .status-dot.warning { background: var(--warning); }
+        .status-dot.danger { background: var(--danger); }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .stat-card.blue::before { background: var(--secondary); }
+        .stat-card.green::before { background: var(--success); }
+        .stat-card.orange::before { background: var(--primary); }
+        .stat-card.red::before { background: var(--danger); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.orange { background: rgba(255,107,0,0.1); color: var(--primary); }
+        .stat-icon.blue { background: rgba(0,102,204,0.1); color: var(--secondary); }
+        .stat-icon.green { background: rgba(0,200,83,0.1); color: var(--success); }
+        .stat-icon.red { background: rgba(255,23,68,0.1); color: var(--danger); }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .stat-trend.up { background: rgba(0,200,83,0.1); color: var(--success); }
+        .stat-trend.down { background: rgba(255,23,68,0.1); color: var(--danger); }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 12px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .alert-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .alert-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border-right: 5px solid;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert-card.normal { border-color: var(--success); }
+        .alert-card.warning { border-color: var(--warning); }
+        .alert-card.danger { border-color: var(--danger); }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .alert-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .alert-status.normal { background: rgba(0,200,83,0.1); color: var(--success); }
+        .alert-status.warning { background: rgba(255,179,0,0.1); color: var(--warning); }
+        .alert-status.danger { background: rgba(255,23,68,0.1); color: var(--danger); }
+
+        .alert-body p {
+            color: var(--gray);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .alert-timestamp {
+            color: rgba(107,114,128,0.6);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        #map {
+            height: 400px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .chart-card h3 {
+            color: var(--dark);
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .maintenance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .maintenance-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .maintenance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .maintenance-table th, .maintenance-table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .maintenance-table th {
+            background: var(--light);
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .maintenance-table td {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.pending { background: rgba(255,179,0,0.1); color: var(--warning); }
+        .status-badge.in-progress { background: rgba(0,102,204,0.1); color: var(--secondary); }
+        .status-badge.completed { background: rgba(0,200,83,0.1); color: var(--success); }
+
+        .status-badge.new { background: rgba(255,107,0,0.1); color: var(--primary); }
+
+        .calendar-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day {
+            padding: 8px;
+            text-align: center;
+            border-radius: 8px;
+            background: var(--light);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .calendar-day:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .calendar-day.has-event {
+            background: rgba(255,107,0,0.1);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .document-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .document-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,107,0,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .document-info h4 {
+            color: var(--dark);
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .document-info p {
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        html[dir="ltr"] .mobile-menu-btn {
+            right: auto;
+            left: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #E5E7EB;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar-logo h2, .nav-link span { display: none; }
+            .main-content { margin-right: 80px; }
+            .nav-link { justify-content: center; padding: 14px; }
+            .sensor-data { grid-template-columns: repeat(2, 1fr); }
+            .alert-container { grid-template-columns: 1fr; }
+            .maintenance-grid { grid-template-columns: 1fr; }
+            .documents-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(100%); width: 280px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; padding: 80px 15px 20px; }
+            .mobile-menu-btn { display: flex; align-items: center; justify-content: center; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .sensor-data { grid-template-columns: repeat(2, 1fr); }
+            .alert-container { grid-template-columns: 1fr; }
+            .maintenance-grid { grid-template-columns: 1fr; }
+            .documents-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 15px; }
+            .header-title h1 { font-size: 22px; }
+            .header-actions { flex-wrap: wrap; justify-content: center; }
+            .status-bar { flex-direction: column; gap: 10px; }
+            .calendar-grid { gap: 3px; }
+            .calendar-day { padding: 5px; font-size: 11px; }
+            .form-row { grid-template-columns: 1fr; }
+            .citizen-dashboard-grid { grid-template-columns: 1fr; }
+            .login-container { padding: 25px; width: 95%; }
+            .register-container { padding: 25px; width: 95%; }
+            .notifications-panel { width: 280px; right: 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar { width: 260px; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { padding: 70px 10px 15px; }
+            .mobile-menu-btn { top: 15px; right: 15px; width: 45px; height: 45px; }
+            .header-title h1 { font-size: 18px; }
+            .header-title p { font-size: 12px; }
+            .stat-value { font-size: 28px; }
+            .stat-icon { width: 45px; height: 45px; font-size: 20px; }
+            .sensor-data { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .sensor-item { padding: 8px; }
+            .sensor-item span { font-size: 14px; }
+            .login-container { padding: 20px; }
+            .login-logo h1 { font-size: 20px; }
+            .btn-login { padding: 14px; font-size: 16px; }
+            .notifications-panel { width: 260px; }
+            .report-meta { flex-direction: column; gap: 5px; }
+            .report-actions { flex-direction: column; }
+            .btn-action { width: 100%; }
+        }
+
+        [dir="ltr"] .sidebar { transform: translateX(-100%); }
+        [dir="ltr"] .sidebar.open { transform: translateX(0); }
+        @media (max-width: 768px) {
+            [dir="ltr"] .sidebar { transform: translateX(-100%); width: 280px; }
+            [dir="ltr"] .sidebar.open { transform: translateX(0); }
+            [dir="ltr"] .main-content { margin-left: 0; margin-right: 0; }
+        }
+        @media (max-width: 480px) {
+            [dir="ltr"] .sidebar { width: 260px; transform: translateX(-100%); }
+            [dir="ltr"] .sidebar.open { transform: translateX(0); }
+        }
+
+        .realtime-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0,200,83,0.1);
+            border-radius: 20px;
+            color: var(--success);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .realtime-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .sensor-item {
+            background: var(--light);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .sensor-item i {
+            color: var(--secondary);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .sensor-item p {
+            font-size: 10px;
+            color: var(--gray);
+        }
+
+        .sensor-item span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .citizen-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .citizen-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .citizen-card h3 {
+            color: var(--dark);
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .citizen-card h3 i {
+            color: var(--primary);
+        }
+
+        .report-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .report-form label {
+            display: block;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .report-form input,
+        .report-form textarea,
+        .report-form select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .report-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .report-form input:focus,
+        .report-form textarea:focus,
+        .report-form select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255,107,0,0.1);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: var(--gradient-orange);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,107,0,0.3);
+        }
+
+        .rating-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .rating-label {
+            font-size: 18px;
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .star {
+            font-size: 40px;
+            cursor: pointer;
+            color: #E5E7EB;
+            transition: all 0.3s;
+        }
+
+        .star:hover,
+        .star.active {
+            color: #FFD700;
+            transform: scale(1.2);
+        }
+
+        .rating-comment {
+            margin-top: 20px;
+        }
+
+        .rating-comment textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 16px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .rating-comment textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .rating-success {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .rating-success.show {
+            display: block;
+        }
+
+        .rating-success i {
+            font-size: 60px;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+
+        .rating-success h4 {
+            color: var(--success);
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .rating-success p {
+            color: var(--gray);
+        }
+
+        .reports-list {
+            margin-top: 20px;
+        }
+
+        .report-item {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-right: 4px solid var(--primary);
+        }
+
+        .report-item h4 {
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .report-item p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .report-item .report-date {
+            font-size: 12px;
+            color: rgba(107,114,128,0.7);
+        }
+
+        .reports-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .reports-header h3 {
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reports-header h3 i {
+            color: var(--primary);
+        }
+
+        .report-count {
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .citizen-report-card {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-right: 5px solid var(--warning);
+        }
+
+        .citizen-report-card.new {
+            border-right-color: var(--danger);
+            background: rgba(255,23,68,0.05);
+        }
+
+        .citizen-report-card.resolved {
+            border-right-color: var(--success);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .report-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .report-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .report-meta i {
+            margin-left: 5px;
+        }
+
+        .report-description {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-action.accept {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-action.reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+
+        .no-reports {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .no-reports i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .register-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            z-index: 150;
+            position: relative;
+        }
+
+        .register-container h2 {
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .register-container h2 i {
+            color: var(--primary);
+            margin-left: 10px;
+        }
+
+        .role-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #E5E7EB;
+            background: white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .role-btn.active {
+            border-color: var(--primary);
+            background: rgba(255,107,0,0.1);
+            color: var(--primary);
+        }
+
+        .role-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .phone-input {
+            direction: ltr;
+            text-align: right;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .form-footer p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .form-footer a {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .report-timeline {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 12px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #E5E7EB;
+            position: relative;
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .timeline-dot.completed {
+            background: var(--success);
+        }
+
+        .timeline-dot.pending {
+            background: var(--warning);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .timeline-date {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .timeline-note {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 5px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .update-form {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .update-form h4 {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .update-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 14px;
+            min-height: 80px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .update-form select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .update-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-update {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-update.accept {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-update.reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+        }
+
+        .profile-info h3 {
+            color: var(--dark);
+            font-size: 22px;
+        }
+
+        .profile-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .profile-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .profile-badge.tech {
+            background: rgba(0,102,204,0.1);
+            color: var(--secondary);
+        }
+
+        .profile-badge.citizen {
+            background: rgba(255,107,0,0.1);
+            color: var(--primary);
+        }
+
+        .citizen-dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .my-reports-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .my-reports-card h3 {
+            color: var(--dark);
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .my-reports-card h3 i {
+            color: var(--primary);
+        }
+
+        .my-report-item {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-right: 4px solid var(--primary);
+        }
+
+        .my-report-item.resolved {
+            border-right-color: var(--success);
+        }
+
+        .my-report-item.in-progress {
+            border-right-color: var(--secondary);
+        }
+
+        .my-report-item.pending {
+            border-right-color: var(--warning);
+        }
+
+        .my-report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .my-report-title {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .my-report-date {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .my-report-type {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 8px;
+        }
+
+        .my-report-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .my-report-status.pending {
+            background: rgba(255,179,0,0.1);
+            color: var(--warning);
+        }
+
+        .my-report-status.in-progress {
+            background: rgba(0,102,204,0.1);
+            color: var(--secondary);
+        }
+
+        .my-report-status.resolved {
+            background: rgba(0,200,83,0.1);
+            color: var(--success);
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: var(--primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .auth-message.error {
+            display: block;
+            background: rgba(255,23,68,0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .auth-message.success {
+            display: block;
+            background: rgba(0,200,83,0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        [dir="ltr"] .sidebar {
+            right: auto;
+            left: 0;
+        }
+
+        [dir="ltr"] .main-content {
+            margin-right: 0;
+            margin-left: 280px;
+        }
+
+        [dir="ltr"] .sidebar-logo {
+            flex-direction: row-reverse;
+        }
+
+        [dir="ltr"] .nav-link {
+            flex-direction: row-reverse;
+        }
+
+        [dir="ltr"] .sidebar-user-info {
+            flex-direction: row-reverse;
+        }
+
+        @media (max-width: 1024px) {
+            [dir="ltr"] .sidebar { width: 80px; }
+            [dir="ltr"] .sidebar-logo h2, [dir="ltr"] .nav-link span { display: none; }
+            [dir="ltr"] .main-content { margin-left: 80px; margin-right: 0; }
+            [dir="ltr"] .nav-link { justify-content: center; }
+        }
+
+        @media (max-width: 768px) {
+            [dir="ltr"] .sidebar { transform: translateX(-100%); width: 280px; }
+            [dir="ltr"] .sidebar.open { transform: translateX(0); }
+            [dir="ltr"] .main-content { margin-left: 0; margin-right: 0; padding: 80px 15px 20px; }
+            [dir="ltr"] .mobile-menu-btn { right: auto; left: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="login-page" id="loginPage">
+        <div class="login-container">
+            <div class="login-logo">
+                <i class="fas fa-solar-panel"></i>
+                <h1 id="loginTitle">منصة المراقبة الذكية</h1>
+                <p id="loginSubtitle">الطاقة الشمسية - الجزائر</p>
+            </div>
+
+            <div class="language-toggle">
+                <button class="lang-btn active" onclick="setLanguage('ar')">العربية</button>
+                <button class="lang-btn" onclick="setLanguage('fr')">Français</button>
+            </div>
+
+            <div id="loginError" class="auth-message error"></div>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label id="emailLabel">البريد الإلكتروني</label>
+                    <input type="email" id="emailInput" placeholder="example@email.dz" required>
+                </div>
+                <div class="form-group">
+                    <label id="passwordLabel">كلمة المرور</label>
+                    <input type="password" id="passwordInput" placeholder="********" required>
+                </div>
+                <button type="submit" class="btn-login" id="loginBtn">تسجيل الدخول</button>
+            </form>
+
+            <div class="form-footer">
+                <p id="noAccount">ليس لديك حساب؟</p>
+                <p><a onclick="showRegister()"><span id="createAccount">إنشاء حساب جديد</span></a></p>
+            </div>
+            
+            <div class="forgot-password">
+                <a onclick="showForgotPassword()"><span id="forgotPass">نسيت كلمة المرور؟</span></a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; border-top: 1px solid #E5E7EB; padding-top: 15px;">
+                <a onclick="clearData()" style="color: var(--danger); font-size: 12px; cursor: pointer;">
+                    <i class="fas fa-trash"></i> مسح البيانات وإعادة التجربة
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-page" id="registerPage" style="display: none; justify-content: center; align-items: center; z-index: 100;">
+        <div class="register-container">
+            <h2><i class="fas fa-user-plus"></i> <span id="registerTitle">إنشاء حساب جديد</span></h2>
+
+            <div class="language-toggle">
+                <button class="lang-btn active" onclick="setLanguage('ar')">العربية</button>
+                <button class="lang-btn" onclick="setLanguage('fr')">Français</button>
+            </div>
+
+            <div id="registerError" class="auth-message error"></div>
+            <div id="registerSuccess" class="auth-message success"></div>
+
+            <form onsubmit="handleRegister(event)">
+                <div class="role-toggle">
+                    <button type="button" class="role-btn active" data-role="citizen" onclick="selectRole('citizen')">
+                        <i class="fas fa-user"></i> <span id="citizenRoleBtn">مواطن</span>
+                    </button>
+                    <button type="button" class="role-btn" style="opacity: 0.5; cursor: not-allowed;" disabled title="للتقنيين فقط">
+                        <i class="fas fa-tools"></i> <span id="techRoleBtn">تقني</span>
+                    </button>
+                </div>
+                <p style="text-align: center; color: var(--gray); font-size: 12px; margin-bottom: 15px;">
+                    <i class="fas fa-info-circle"></i> حساب التقني متاح فقط للمستخدمين المسجلين مسبقاً
+                </p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><span id="firstNameLabel">الاسم الأول</span></label>
+                        <input type="text" id="firstNameInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label><span id="lastNameLabel">اسم العائلة</span></label>
+                        <input type="text" id="lastNameInput" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><span id="registerEmailLabel">البريد الإلكتروني</span></label>
+                    <input type="email" id="registerEmailInput" placeholder="example@email.dz" required>
+                </div>
+
+                <div class="form-group">
+                    <label><span id="phoneLabel">رقم الهاتف</span></label>
+                    <input type="tel" id="phoneInput" class="phone-input" placeholder="05XX XXX XX XX" required>
+                </div>
+
+                <div class="form-group">
+                    <label><span id="registerPasswordLabel">كلمة المرور</span></label>
+                    <input type="password" id="registerPasswordInput" placeholder="********" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label><span id="confirmPasswordLabel">تأكيد كلمة المرور</span></label>
+                    <input type="password" id="confirmPasswordInput" placeholder="********" required>
+                </div>
+
+                <div id="techFields" style="display: none;">
+                    <div class="form-group">
+                        <label><span id="specialtyLabel">التخصص</span></label>
+                        <select id="specialtySelect">
+                            <option value="electrical"><span id="optElectrical">كهرباء</span></option>
+                            <option value="electronic"><span id="optElectronic">إلكترونيك</span></option>
+                            <option value="mechanical"><span id="optMechanical">ميكانيك</span></option>
+                            <option value="general"><span id="optGeneral">عام</span></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><span id="licenseLabel">رقم الرخصة المهنية</span></label>
+                        <input type="text" id="licenseInput" placeholder="LIC-XXXXX">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login"><span id="registerBtn">إنشاء الحساب</span></button>
+            </form>
+
+            <div class="form-footer">
+                <p><span id="hasAccount">لديك حساب بالفعل؟</span> <a onclick="showLogin()"><span id="loginLink">تسجيل الدخول</span></a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-page" id="forgotPasswordPage" style="display: none; justify-content: center; align-items: center;">
+        <div class="register-container">
+            <h2><i class="fas fa-key"></i> <span id="forgotTitle">استعادة كلمة المرور</span></h2>
+
+            <div class="language-toggle">
+                <button class="lang-btn active" onclick="setLanguage('ar')">العربية</button>
+                <button class="lang-btn" onclick="setLanguage('fr')">Français</button>
+            </div>
+
+            <div id="forgotMessage" class="auth-message"></div>
+
+            <form onsubmit="handleForgotPassword(event)">
+                <div class="form-group">
+                    <label><span id="forgotEmailLabel">البريد الإلكتروني</span></label>
+                    <input type="email" id="forgotEmailInput" placeholder="example@email.dz" required>
+                </div>
+
+                <button type="submit" class="btn-login"><span id="forgotBtn">إرسال رابط الاستعادة</span></button>
+            </form>
+
+            <div class="form-footer">
+                <p><a onclick="showLogin()"><span id="backToLogin">العودة لتسجيل الدخول</span></a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer">
+        
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-solar-panel"></i>
+                <h2 id="sidebarTitle">شمس الجزائر</h2>
+            </div>
+
+            <ul class="nav-menu" id="navMenu">
+            </ul>
+
+            <div class="sidebar-user" style="position: absolute; bottom: 20px; left: 0; right: 0; padding: 10px; background: rgba(255,255,255,0.05);">
+                <div style="display: flex; align-items: center; gap: 10px; justify-content: center;">
+                    <div class="user-avatar" id="userAvatar" style="width: 35px; height: 35px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 16px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="userName" style="color: white; font-size: 14px;"></span>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-title">
+                    <h1 id="pageTitle">لوحة التحكم</h1>
+                    <p id="pageSubtitle">نظام مراقبة الطاقة الشمسية - الجزائر</p>
+                </div>
+                <div class="header-actions">
+                    <div class="realtime-indicator" id="realtimeIndicator">
+                        <span id="realtimeText">بيانات مباشرة</span>
+                    </div>
+                    <button class="header-btn" onclick="toggleLanguage()">
+                        <i class="fas fa-globe"></i>
+                    </button>
+                    <button class="header-btn" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="header-btn" id="notificationBtn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="alertCount">0</span>
+                    </button>
+                    <div class="notifications-panel" id="notificationsPanel">
+                        <div class="notifications-header">
+                            <h3><i class="fas fa-bell"></i> <span id="notificationsTitle">الإشعارات</span></h3>
+                            <div style="display: flex; gap: 10px;">
+                                <button onclick="markAllNotificationsRead()" id="markAllReadBtn" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 12px; padding: 5px 10px;" title="تعيين الكل كمقروء">
+                                    <i class="fas fa-check-double"></i>
+                                </button>
+                                <button onclick="closeNotifications()" style="background: none; border: none; color: var(--gray); cursor: pointer; font-size: 18px;">&times;</button>
+                            </div>
+                        </div>
+                        <div id="notificationsList"></div>
+                    </div>
+                    <button class="header-btn" onclick="logout()" title="تسجيل الخروج" style="background: var(--danger);">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="status-bar" id="statusBar">
+                <div class="status-item">
+                    <span class="status-dot online"></span>
+                    <span class="status-text" id="connectionStatus">متصل بالإنترنت</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot online"></span>
+                    <span class="status-text" id="sensorStatus">أجهزة الاستشعار نشطة</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-dot online"></span>
+                    <span class="status-text" id="cameraStatus">الكاميرات الحرارية تعمل</span>
+                </div>
+            </div>
+
+            <div id="pageContainer">
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentLang = 'ar';
+        let map, charts = {};
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let userRole = 'tech';
+        let citizenReports = JSON.parse(localStorage.getItem('solarReports') || '[]');
+        let currentRating = 0;
+        let currentUser = JSON.parse(localStorage.getItem('solarUser') || 'null');
+        let users = JSON.parse(localStorage.getItem('solarUsers') || '[]');
+        let selectedRole = 'citizen';
+        let notifications = JSON.parse(localStorage.getItem('solarNotifications') || '[]');
+        let ratings = JSON.parse(localStorage.getItem('solarRatings') || '[]');
+
+        function showNotifications() {
+            const panel = document.getElementById('notificationsPanel');
+            panel.classList.toggle('show');
+            renderNotifications();
+        }
+
+        function closeNotifications() {
+            document.getElementById('notificationsPanel').classList.remove('show');
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notificationsList');
+            const filtered = getFilteredNotifications();
+            const t = translations[currentLang];
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="no-notifications">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>${t.noNotifications}</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = filtered.map((notif, index) => `
+                    <div class="notification-item ${notif.type} ${notif.read ? '' : 'unread'}" onclick="markNotificationRead(${notifications.indexOf(notif)})">
+                        <div class="notif-title">${notif.title}</div>
+                        <div class="notif-body">${notif.body}</div>
+                        <div class="notif-time">${notif.time}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function markNotificationRead(index) {
+            notifications[index].read = true;
+            localStorage.setItem('solarNotifications', JSON.stringify(notifications));
+            updateNotificationBadge();
+            renderNotifications();
+        }
+
+        function addNotification(title, body, type, forRole) {
+            notifications.unshift({
+                title: title,
+                body: body,
+                type: type,
+                forRole: forRole,
+                time: new Date().toLocaleString('ar-SA'),
+                read: false,
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('solarNotifications', JSON.stringify(notifications));
+            updateNotificationBadge();
+            
+            if (document.getElementById('notificationsPanel') && document.getElementById('notificationsPanel').classList.contains('show')) {
+                renderNotifications();
+            }
+        }
+
+        function getFilteredNotifications() {
+            const role = currentUser ? currentUser.role : userRole;
+            return notifications.filter(n => !n.forRole || n.forRole === role);
+        }
+
+        function updateNotificationBadge() {
+            const filtered = getFilteredNotifications();
+            const unreadCount = filtered.filter(n => !n.read).length;
+            const badge = document.getElementById('alertCount');
+            if (badge) {
+                badge.textContent = unreadCount;
+                badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function markAllNotificationsRead() {
+            notifications.forEach(n => n.read = true);
+            localStorage.setItem('solarNotifications', JSON.stringify(notifications));
+            updateNotificationBadge();
+            renderNotifications();
+        }
+
+        function initAuth() {
+            if (users.length === 0) {
+                const sampleUsers = [
+                    { id: 'user_1', firstName: 'الفريق', lastName: 'التقني', email: 'tech@solar.dz', phone: '0550123456', password: '123456', role: 'tech', specialty: 'electrical', license: 'LIC-001', createdAt: new Date().toISOString() }
+                ];
+                users = sampleUsers;
+                localStorage.setItem('solarUsers', JSON.stringify(users));
+            } else {
+                const techUser = users.find(u => u.email === 'tech@solar.dz');
+                if (!techUser) {
+                    users.push({ id: 'user_1', firstName: 'الفريق', lastName: 'التقني', email: 'tech@solar.dz', phone: '0550123456', password: '123456', role: 'tech', specialty: 'electrical', license: 'LIC-001', createdAt: new Date().toISOString() });
+                    localStorage.setItem('solarUsers', JSON.stringify(users));
+                }
+            }
+            
+            if (citizenReports.length === 0) {
+                const sampleReports = [
+                    { userId: 'new', name: 'مواطن تجريبي', phone: '0551000000', panelName: 'لوح شمسي A1', faultType: 'لوح متسخ', description: 'اللوح متسخ ويحتاج تنظيف', date: '12/05/2026', dateISO: '2026-05-12T10:00:00.000Z', status: 'new', notes: [] },
+                    { userId: 'new', name: 'مواطن تجريبي', phone: '0551000000', panelName: 'لوح شمسي B2', faultType: 'انخفاض في الأداء', description: 'انخفاض في إنتاج الطاقة', date: '10/05/2026', dateISO: '2026-05-10T14:30:00.000Z', status: 'inProgress', notes: [{ text: 'جاري الفحص', date: '2026-05-11T09:00:00.000Z', author: 'الفريق التقني' }] }
+                ];
+                citizenReports = sampleReports;
+                localStorage.setItem('solarReports', JSON.stringify(citizenReports));
+            }
+            
+            if (currentUser) {
+                showApp();
+                renderCurrentPage();
+            }
+        }
+
+        function showRegister() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'flex';
+            document.getElementById('forgotPasswordPage').style.display = 'none';
+            document.getElementById('registerPage').style.justifyContent = 'center';
+            document.getElementById('registerPage').style.alignItems = 'center';
+            clearMessages();
+        }
+
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('forgotPasswordPage').style.display = 'none';
+            clearMessages();
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('forgotPasswordPage').style.display = 'flex';
+            document.getElementById('forgotPasswordPage').style.justifyContent = 'center';
+            document.getElementById('forgotPasswordPage').style.alignItems = 'center';
+            clearMessages();
+        }
+
+        function clearData() {
+            if (confirm('هل أنت متأكد من مسح جميع البيانات؟')) {
+                localStorage.removeItem('solarUser');
+                localStorage.removeItem('solarUsers');
+                localStorage.removeItem('solarReports');
+                location.reload();
+            }
+        }
+
+        function clearMessages() {
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+            document.getElementById('forgotMessage').className = 'auth-message';
+            document.getElementById('forgotMessage').style.display = 'none';
+        }
+
+        function selectRole(role) {
+            selectedRole = 'citizen';
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.role === 'citizen') btn.classList.add('active');
+            });
+            document.getElementById('techFields').style.display = 'none';
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            clearMessages();
+
+            const firstName = document.getElementById('firstNameInput').value.trim();
+            const lastName = document.getElementById('lastNameInput').value.trim();
+            const email = document.getElementById('registerEmailInput').value.trim().toLowerCase();
+            const phone = document.getElementById('phoneInput').value.trim();
+            const password = document.getElementById('registerPasswordInput').value;
+            const confirmPassword = document.getElementById('confirmPasswordInput').value;
+            const specialty = document.getElementById('specialtySelect').value;
+            const license = document.getElementById('licenseInput').value;
+
+            if (password !== confirmPassword) {
+                showMessage('registerError', translations[currentLang].passwordMismatch, 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('registerError', translations[currentLang].weakPassword, 'error');
+                return;
+            }
+
+            if (users.some(u => u.email === email)) {
+                showMessage('registerError', translations[currentLang].emailExists, 'error');
+                return;
+            }
+
+            const newUser = {
+                id: 'user_' + Date.now(),
+                firstName,
+                lastName,
+                email,
+                phone,
+                password,
+                role: 'citizen',
+                specialty: null,
+                license: null,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('solarUsers', JSON.stringify(users));
+
+            showMessage('registerSuccess', translations[currentLang].registrationSuccess, 'success');
+            
+            setTimeout(() => {
+                currentUser = newUser;
+                localStorage.setItem('solarUser', JSON.stringify(newUser));
+                showApp();
+                renderCurrentPage();
+            }, 1500);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            clearMessages();
+
+            const email = document.getElementById('emailInput').value.trim().toLowerCase();
+            const password = document.getElementById('passwordInput').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('solarUser', JSON.stringify(user));
+                showApp();
+                renderCurrentPage();
+            } else {
+                showMessage('loginError', translations[currentLang].loginError, 'error');
+            }
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            clearMessages();
+
+            const email = document.getElementById('forgotEmailInput').value.trim().toLowerCase();
+            const user = users.find(u => u.email === email);
+
+            if (user) {
+                showMessage('forgotMessage', translations[currentLang].forgotSuccess, 'success');
+            } else {
+                showMessage('forgotMessage', translations[currentLang].forgotError, 'error');
+            }
+        }
+
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'auth-message ' + type;
+            el.style.display = 'block';
+        }
+
+        function logout() {
+            localStorage.removeItem('solarUser');
+            currentUser = null;
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            clearMessages();
+        }
+
+        function showApp() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('forgotPasswordPage').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            if (currentUser) {
+                userRole = currentUser.role || 'citizen';
+            } else {
+                userRole = 'citizen';
+            }
+            
+            document.getElementById('userName').textContent = currentUser.firstName + ' ' + currentUser.lastName;
+            
+            const avatar = document.getElementById('userAvatar');
+            avatar.className = 'user-avatar' + (userRole === 'citizen' ? ' citizen' : '');
+            
+            updateNavMenu();
+            updateNotificationBadge();
+        }
+
+        function updateNavMenu() {
+            const navMenu = document.getElementById('navMenu');
+            const t = translations[currentLang];
+            
+            if (userRole === 'tech') {
+                navMenu.innerHTML = `
+                    <li class="nav-item"><a class="nav-link active" onclick="navigate('dashboard')"><i class="fas fa-th-large"></i><span>${t.navDashboard}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('map')"><i class="fas fa-map-marker-alt"></i><span>${t.navMap}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('maintenance')"><i class="fas fa-tools"></i><span>${t.navMaintenance}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('stats')"><i class="fas fa-chart-bar"></i><span>${t.navStats}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('reports')"><i class="fas fa-exclamation-triangle"></i><span>${t.navReports}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('ratings')"><i class="fas fa-star"></i><span>${t.navRatings || 'التقييمات'}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('docs')"><i class="fas fa-file-alt"></i><span>${t.navDocs}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('profile')"><i class="fas fa-user"></i><span>${t.navProfile}</span></a></li>
+                `;
+            } else {
+                navMenu.innerHTML = `
+                    <li class="nav-item"><a class="nav-link active" onclick="navigate('citizenDashboard')"><i class="fas fa-home"></i><span>${t.navDashboard}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('citizenReport')"><i class="fas fa-bell"></i><span>${t.navCitizenReport}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('myReports')"><i class="fas fa-list"></i><span>${t.myReportsTitle}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('citizenRate')"><i class="fas fa-star"></i><span>${t.navCitizenRate}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('citizenProfile')"><i class="fas fa-user"></i><span>${t.navProfile}</span></a></li>
+                `;
+            }
+        }
+
+        const translations = {
+            ar: {
+                loginTitle: 'منصة المراقبة الذكية',
+                loginSubtitle: 'الطاقة الشمسية - الجزائر',
+                emailLabel: 'البريد الإلكتروني',
+                passwordLabel: 'كلمة المرور',
+                roleLabel: 'نوع المستخدم',
+                techOption: 'تقني',
+                citizenOption: 'مواطن',
+                loginBtn: 'تسجيل الدخول',
+                logoutText: 'تسجيل الخروج',
+                sidebarTitle: 'شمس الجزائر',
+                navDashboard: 'لوحة التحكم',
+                navMap: 'الخريطة',
+                navMaintenance: 'الصيانة',
+                navStats: 'الإحصائيات',
+                navDocs: 'الوثائق',
+                navReports: 'البلاغات',
+                navCitizenReport: 'إرسال بلاغ',
+                navCitizenRate: 'تقييم الخدمة',
+                navProfile: 'ملفي',
+                navRatings: 'التقييمات',
+                pageTitle: 'لوحة التحكم الرئيسية',
+                pageSubtitle: 'نظام مراقبة الطاقة الشمسية - الجزائر',
+                realtimeText: 'بيانات مباشرة',
+                connectionStatus: 'متصل بالإنترنت',
+                sensorStatus: 'أجهزة الاستشعار نشطة',
+                cameraStatus: 'الكاميرات الحرارية تعمل',
+                performanceLabel: 'نسبة أداء الألواح',
+                energyLabel: 'الطاقة المنتجة اليوم',
+                tempLabel: 'متوسط درجة الحرارة',
+                faultsLabel: 'الأعطال النشطة',
+                alertsTitle: 'تنبيهات النظام',
+                alert1Title: 'نظام التشغيل طبيعي',
+                alert1Status: 'عادي',
+                alert1Body: 'جميع الألواح تعمل بكفاءة عالية. لا توجد مشاكل تؤثر على الإنتاج.',
+                alert1Time: 'آخر تحديث: الآن',
+                alert2Title: 'ارتفاع درجة الحرارة',
+                alert2Status: 'تحذير',
+                alert2Body: 'درجة حرارة بعض الألواح تتجاوز الحد المسموح به (65°C).',
+                alert2Time: 'منذ 15 دقيقة',
+                alert3Title: 'عطل في اللوح رقم 7',
+                alert3Status: 'خطر',
+                alert3Body: 'تم اكتشاف خلل في لوحة المراقبة Panel-007 Located in Adrar.',
+                alert3Time: 'منذ 2 ساعة',
+                productionChartTitle: 'تطور الإنتاج اليومي',
+                statusChartTitle: 'حالة الألواح',
+                mapTitle: 'خريطة الألواح الشمسية',
+                mapDesc: 'انقر على النقاط للحصول على تفاصيل كل موقع',
+                interventionsTitle: 'جدول التدخلات',
+                tableId: 'الرقم',
+                tableLocation: 'الموقع',
+                tableType: 'نوع التدخل',
+                tableStatus: 'الحالة',
+                tableDate: 'التاريخ',
+                calendarTitle: 'رزنامة الصيانة',
+                monthlyChartTitle: 'الإنتاج الشهري',
+                faultsChartTitle: 'نسبة الأعطال',
+                consumptionChartTitle: 'استهلاك الطاقة',
+                performanceChartTitle: 'أداء المنظومة',
+                docsTitle: 'الوثائق والتقارير',
+                reportsTitle: 'استقبال البلاغات',
+                reportsCount: 'بلاغ جديد',
+                citizenReportTitle: 'إرسال بلاغ عن عطل',
+                citizenReportDesc: 'قم بالإبلاغ عن أي عطل في الألواح الشمسية',
+                citizenNameLabel: 'الاسم الكامل',
+                citizenNamePlaceholder: 'أدخل اسمك الكامل',
+                panelNameLabel: 'اسم اللوح',
+                panelNamePlaceholder: 'مثال: لوح A1',
+                faultTypeLabel: 'نوع العطل',
+                faultTypePlaceholder: 'اختر نوع العطل',
+                faultDescLabel: 'وصف العطل',
+                faultDescPlaceholder: 'صف العطل الذي شاهدته بالتفصيل...',
+                submitReportBtn: 'إرسال البلاغ',
+                reportSuccessTitle: 'تم إرسال البلاغ بنجاح',
+                reportSuccessText: 'شكراً لك! سيقوم الفريق التقني بمراجعة بلاغك في أقرب وقت.',
+                ratingTitle: 'تقييم الخدمة',
+                ratingDesc: 'كيف تقيم تجربتك مع منصة المراقبة الشمسية؟',
+                ratingLabel: 'اختر تقييمك',
+                ratingCommentLabel: 'تعليق (اختياري)',
+                ratingCommentPlaceholder: 'أضف تعليقك هنا...',
+                submitRatingBtn: 'إرسال التقييم',
+                ratingSuccessTitle: 'شكراً لك!',
+                ratingSuccessText: 'تم إرسال تقييمك بنجاح.',
+                faultTypeBroken: 'لوح مكسور أو تالف',
+                faultTypeDirty: 'لوح متسخ',
+                faultTypeShade: 'ظل على اللوح',
+                faultTypePerformance: 'انخفاض في الأداء',
+                faultTypeOther: 'عطل آخر',
+                new: 'جديد',
+                inProgress: 'قيد المعالجة',
+                resolved: 'تم الحل',
+                citizen: 'مواطن',
+                noReports: 'لا توجد بلاغات حالياً',
+                noAccount: 'ليس لديك حساب؟',
+                createAccount: 'إنشاء حساب جديد',
+                forgotPass: 'نسيت كلمة المرور؟',
+                notificationsTitle: 'الإشعارات',
+                markAllRead: 'تعيين الكل كمقروء',
+                noNotifications: 'لا توجد إشعارات',
+                registerTitle: 'إنشاء حساب جديد',
+                firstNameLabel: 'الاسم الأول',
+                lastNameLabel: 'اسم العائلة',
+                registerEmailLabel: 'البريد الإلكتروني',
+                phoneLabel: 'رقم الهاتف',
+                registerPasswordLabel: 'كلمة المرور',
+                confirmPasswordLabel: 'تأكيد كلمة المرور',
+                specialtyLabel: 'التخصص',
+                licenseLabel: 'رقم الرخصة المهنية',
+                optElectrical: 'كهرباء',
+                optElectronic: 'إلكترونيك',
+                optMechanical: 'ميكانيك',
+                optGeneral: 'عام',
+                registerBtn: 'إنشاء الحساب',
+                hasAccount: 'لديك حساب بالفعل؟',
+                loginLink: 'تسجيل الدخول',
+                forgotTitle: 'استعادة كلمة المرور',
+                forgotEmailLabel: 'البريد الإلكتروني',
+                forgotBtn: 'إرسال رابط الاستعادة',
+                backToLogin: 'العودة لتسجيل الدخول',
+                citizenRoleBtn: 'مواطن',
+                techRoleBtn: 'تقني',
+                invalidEmail: 'البريد الإلكتروني غير صحيح',
+                passwordMismatch: 'كلمات المرور غير متطابقة',
+                weakPassword: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
+                emailExists: 'البريد الإلكتروني مسجل بالفعل',
+                registrationSuccess: 'تم إنشاء الحساب بنجاح!',
+                loginError: 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+                forgotSuccess: 'تم إرسال رابط الاستعادة إلى بريدك الإلكتروني',
+                forgotError: 'البريد الإلكتروني غير مسجل',
+                profileTitle: 'ملفي الشخصي',
+                myReportsTitle: 'بلاغاتي',
+                techReportsTitle: 'بلاغات المواطنين',
+                updateStatus: 'تحديث الحالة',
+                addNote: 'إضافة ملاحظة',
+                notePlaceholder: 'اكتب ملاحظتك هنا...',
+                reportHistory: 'سجل التغييرات',
+                selectStatus: 'اختر الحالة الجديدة',
+                pending: 'قيد الانتظار',
+                reportDetails: 'تفاصيل البلاغ',
+                location: 'الموقع',
+                reportedBy: 'أبلغ عنه',
+                reportedAt: 'تاريخ الإبلاغ'
+            },
+            fr: {
+                loginTitle: 'Plateforme de Surveillance Intelligente',
+                loginSubtitle: 'Énergie Solaire - Algérie',
+                emailLabel: 'Adresse e-mail',
+                passwordLabel: 'Mot de passe',
+                roleLabel: 'Type d\'utilisateur',
+                techOption: 'Technicien',
+                citizenOption: 'Citoyen',
+                loginBtn: 'Se connecter',
+                sidebarTitle: 'Soleil Algérie',
+                navDashboard: 'Tableau de bord',
+                navMap: 'Carte',
+                navMaintenance: 'Maintenance',
+                navStats: 'Statistiques',
+                navDocs: 'Documents',
+                navReports: 'Signalements',
+                navCitizenReport: 'Envoyer un signalement',
+                navCitizenRate: 'Évaluer le service',
+                pageTitle: 'Tableau de bord principal',
+                pageSubtitle: 'Système de surveillance solaire - Algérie',
+                realtimeText: 'Données en direct',
+                connectionStatus: 'Connecté à Internet',
+                sensorStatus: 'Capteurs actifs',
+                cameraStatus: 'Caméras thermiques opérationnelles',
+                performanceLabel: 'Performance des panneaux',
+                energyLabel: 'Énergie produite aujourd\'hui',
+                tempLabel: 'Température moyenne',
+                faultsLabel: 'Pannes actives',
+                alertsTitle: 'Alertes système',
+                alert1Title: 'Système opérationnel normal',
+                alert1Status: 'Normal',
+                alert1Body: 'Tous les panneaux fonctionnent avec une haute efficacité.',
+                alert1Time: 'Dernière mise à jour: maintenant',
+                alert2Title: 'Élévation de température',
+                alert2Status: 'Avertissement',
+                alert2Body: 'La température de certains panneaux dépasse la limite autorisée (65°C).',
+                alert2Time: 'Il y a 15 minutes',
+                alert3Title: 'Panneau #7 en panne',
+                alert3Status: 'Danger',
+                alert3Body: 'Défaut détecté sur le panneau Panel-007.',
+                alert3Time: 'Il y a 2 heures',
+                productionChartTitle: 'Production journalière',
+                statusChartTitle: 'État des panneaux',
+                mapTitle: 'Carte des panneaux solaires',
+                mapDesc: 'Cliquez sur les points pour obtenir les détails',
+                interventionsTitle: 'Tableau des interventions',
+                tableId: 'N°',
+                tableLocation: 'Emplacement',
+                tableType: 'Type d\'intervention',
+                tableStatus: 'État',
+                tableDate: 'Date',
+                calendarTitle: 'Calendrier de maintenance',
+                monthlyChartTitle: 'Production mensuelle',
+                faultsChartTitle: 'Taux de pannes',
+                consumptionChartTitle: 'Consommation d\'énergie',
+                performanceChartTitle: 'Performance du système',
+                docsTitle: 'Documents et rapports',
+                reportsTitle: 'Signalements reçus',
+                reportsCount: 'nouveau(x) signalement(s)',
+                citizenReportTitle: 'Signaler un défaut',
+                citizenReportDesc: 'Signalez tout défaut que vous avez constaté',
+                citizenNameLabel: 'Nom complet',
+                citizenNamePlaceholder: 'Entrez votre nom',
+                panelNameLabel: 'Nom du panneau',
+                panelNamePlaceholder: 'Ex: Panneau A1',
+                faultTypeLabel: 'Type de défaut',
+                faultTypePlaceholder: 'Sélectionnez le type',
+                faultDescLabel: 'Description du défaut',
+                faultDescPlaceholder: 'Décrivez le défaut en détail...',
+                submitReportBtn: 'Envoyer le signalement',
+                reportSuccessTitle: 'Signalement envoyé!',
+                reportSuccessText: 'Merci! L\'équipe technique examinera votre signalement.',
+                ratingTitle: 'Évaluer le service',
+                ratingDesc: 'Comment évaluez-vous votre expérience?',
+                ratingLabel: 'Votre évaluation',
+                ratingCommentLabel: 'Commentaire (optionnel)',
+                ratingCommentPlaceholder: 'Ajoutez votre commentaire...',
+                submitRatingBtn: 'Soumettre l\'évaluation',
+                ratingSuccessTitle: 'Merci!',
+                ratingSuccessText: 'Votre évaluation a été envoyée.',
+                faultTypeBroken: 'Panneau cassé ou endommagé',
+                faultTypeDirty: 'Panneau sale',
+                faultTypeShade: 'Ombre sur le panneau',
+                faultTypePerformance: 'Baisse de performance',
+                faultTypeOther: 'Autre défaut',
+                new: 'Nouveau',
+                inProgress: 'En cours',
+                resolved: 'Résolu',
+                citizen: 'Citoyen',
+                noReports: 'Aucun signalement pour le moment',
+                logoutText: 'Déconnexion',
+                noAccount: 'Pas de compte?',
+                createAccount: 'Créer un nouveau compte',
+                forgotPass: 'Mot de passe oublié?',
+                notificationsTitle: 'Notifications',
+                markAllRead: 'Tout marquer comme lu',
+                noNotifications: 'Aucune notification',
+                registerTitle: 'Créer un nouveau compte',
+                firstNameLabel: 'Prénom',
+                lastNameLabel: 'Nom de famille',
+                registerEmailLabel: 'Adresse e-mail',
+                phoneLabel: 'Numéro de téléphone',
+                registerPasswordLabel: 'Mot de passe',
+                confirmPasswordLabel: 'Confirmer le mot de passe',
+                specialtyLabel: 'Spécialité',
+                licenseLabel: 'Numéro de licence professionnelle',
+                optElectrical: 'Électricité',
+                optElectronic: 'Électronique',
+                optMechanical: 'Mécanique',
+                optGeneral: 'Général',
+                registerBtn: 'Créer le compte',
+                hasAccount: 'Vous avez déjà un compte?',
+                loginLink: 'Se connecter',
+                forgotTitle: 'Récupérer le mot de passe',
+                forgotEmailLabel: 'Adresse e-mail',
+                forgotBtn: 'Envoyer le lien de récupération',
+                backToLogin: 'Retour à la connexion',
+                citizenRoleBtn: 'Citoyen',
+                techRoleBtn: 'Technicien',
+                invalidEmail: 'Adresse e-mail invalide',
+                passwordMismatch: 'Les mots de passe ne correspondent pas',
+                weakPassword: 'Le mot de passe doit contenir au moins 6 caractères',
+                emailExists: 'Cette adresse e-mail est déjà utilisée',
+                registrationSuccess: 'Compte créé avec succès!',
+                loginError: 'E-mail ou mot de passe incorrect',
+                forgotSuccess: 'Lien de récupération envoyé à votre adresse e-mail',
+                forgotError: 'Adresse e-mail non enregistrée',
+                profileTitle: 'Mon profil',
+                myReportsTitle: 'Mes signalements',
+                techReportsTitle: 'Signalements des citoyens',
+                updateStatus: 'Mettre à jour le statut',
+                addNote: 'Ajouter une note',
+                notePlaceholder: 'Écrivez votre note ici...',
+                reportHistory: 'Historique des modifications',
+                selectStatus: 'Sélectionner le nouveau statut',
+                pending: 'En attente',
+                reportDetails: 'Détails du signalement',
+                location: 'Emplacement',
+                reportedBy: 'Signalé par',
+                reportedAt: 'Date du signalement',
+                navProfile: 'Mon profil',
+                navRatings: 'Évaluations',
+                citizenNameLabel: 'Nom complet',
+                citizenNamePlaceholder: 'Entrez votre nom complet',
+                panelNameLabel: 'Nom du panneau',
+                panelNamePlaceholder: 'Ex: Panneau A1',
+                faultTypeLabel: 'Type de défaut',
+                faultTypePlaceholder: 'Sélectionnez le type',
+                faultDescLabel: 'Description du défaut',
+                faultDescPlaceholder: 'Décrivez le défaut en détail...',
+                submitReportBtn: 'Envoyer le signalement',
+                reportSuccessTitle: 'Signalement envoyé!',
+                reportSuccessText: 'Merci! L\'équipe technique examinera votre signalement.',
+                ratingTitle: 'Évaluer le service',
+                ratingDesc: 'Comment évaluez-vous votre expérience?',
+                ratingLabel: 'Votre évaluation',
+                ratingCommentLabel: 'Commentaire (optionnel)',
+                ratingCommentPlaceholder: 'Ajoutez votre commentaire...',
+                submitRatingBtn: 'Soumettre l\'évaluation',
+                ratingSuccessTitle: 'Merci!',
+                ratingSuccessText: 'Votre évaluation a été envoyée.'
+            }
+        };
+
+        const polygonCoords = [
+            [36.8224428806442, 5.719817649671686],
+            [36.82008361146141, 5.720697283969328],
+            [36.81817137905439, 5.720733395575632],
+            [36.81742967673092, 5.720270432186627],
+            [36.81603394065182, 5.719560666884176],
+            [36.81485877134201, 5.719668702731983],
+            [36.81399784149296, 5.719934779808115],
+            [36.81232916225846, 5.722858378392881],
+            [36.81272276304626, 5.725845069180108],
+            [36.81458899464562, 5.726626135917177],
+            [36.81835174607803, 5.726745616040033],
+            [36.81938040996964, 5.72843590625255],
+            [36.82012214155461, 5.729201668096064],
+            [36.82059995999039, 5.729427803542812],
+            [36.82061065702421, 5.72939402103782],
+            [36.82114478900694, 5.729580422635516],
+            [36.82180125124211, 5.729249577300887],
+            [36.82239737862209, 5.728859606359848],
+            [36.82278935731525, 5.728067992633199],
+            [36.82279142334951, 5.727337139162955],
+            [36.82271231712066, 5.726537091203294],
+            [36.82295884279599, 5.725046068681506],
+            [36.82328423442141, 5.723691162956611],
+            [36.82350824044634, 5.722494724407077],
+            [36.82282976192884, 5.722120519854032],
+            [36.82244288133235, 5.721610666822919],
+            [36.82242487435497, 5.720734959125222],
+            [36.82260641907634, 5.720316378498682],
+            [36.8224428806442, 5.719817649671686]
+        ];
+
+        const solarSites = [
+            { name: 'لوح شمسي - A1', lat: 36.8228, lng: 5.7202, temp: 52, status: 'normal', production: 180, lastMaintenance: '02/05/2026' },
+            { name: 'لوح شمسي - A2', lat: 36.8226, lng: 5.7205, temp: 54, status: 'normal', production: 195, lastMaintenance: '02/05/2026' },
+            { name: 'لوح شمسي - A3', lat: 36.8224, lng: 5.7208, temp: 58, status: 'normal', production: 210, lastMaintenance: '03/05/2026' },
+            { name: 'لوح شمسي - A4', lat: 36.8222, lng: 5.7211, temp: 55, status: 'normal', production: 188, lastMaintenance: '03/05/2026' },
+            { name: 'لوح شمسي - A5', lat: 36.8220, lng: 5.7214, temp: 56, status: 'normal', production: 190, lastMaintenance: '03/05/2026' },
+            { name: 'لوح شمسي - B1', lat: 36.8218, lng: 5.7202, temp: 49, status: 'normal', production: 175, lastMaintenance: '04/05/2026' },
+            { name: 'لوح شمسي - B2', lat: 36.8216, lng: 5.7205, temp: 56, status: 'normal', production: 188, lastMaintenance: '04/05/2026' },
+            { name: 'لوح شمسي - B3', lat: 36.8214, lng: 5.7208, temp: 55, status: 'normal', production: 190, lastMaintenance: '05/05/2026' },
+            { name: 'لوح شمسي - B4', lat: 36.8212, lng: 5.7211, temp: 53, status: 'normal', production: 185, lastMaintenance: '04/05/2026' },
+            { name: 'لوح شمسي - B5', lat: 36.8210, lng: 5.7214, temp: 57, status: 'normal', production: 192, lastMaintenance: '05/05/2026' },
+            { name: 'لوح شمسي - C1', lat: 36.8208, lng: 5.7202, temp: 51, status: 'normal', production: 170, lastMaintenance: '05/05/2026' },
+            { name: 'لوح شمسي - C2', lat: 36.8206, lng: 5.7205, temp: 62, status: 'danger', production: 145, lastMaintenance: '01/05/2026' },
+            { name: 'لوح شمسي - C3', lat: 36.8204, lng: 5.7208, temp: 57, status: 'normal', production: 185, lastMaintenance: '06/05/2026' },
+            { name: 'لوح شمسي - C4', lat: 36.8202, lng: 5.7211, temp: 54, status: 'normal', production: 180, lastMaintenance: '05/05/2026' },
+            { name: 'لوح شمسي - C5', lat: 36.8200, lng: 5.7214, temp: 58, status: 'normal', production: 195, lastMaintenance: '06/05/2026' },
+            { name: 'لوح شمسي - D1', lat: 36.8198, lng: 5.7202, temp: 53, status: 'normal', production: 178, lastMaintenance: '07/05/2026' },
+            { name: 'لوح شمسي - D2', lat: 36.8196, lng: 5.7205, temp: 59, status: 'normal', production: 192, lastMaintenance: '07/05/2026' },
+            { name: 'لوح شمسي - D3', lat: 36.8194, lng: 5.7208, temp: 48, status: 'normal', production: 165, lastMaintenance: '07/05/2026' },
+            { name: 'لوح شمسي - D4', lat: 36.8192, lng: 5.7211, temp: 55, status: 'normal', production: 188, lastMaintenance: '08/05/2026' },
+            { name: 'لوح شمسي - D5', lat: 36.8190, lng: 5.7214, temp: 56, status: 'normal', production: 190, lastMaintenance: '08/05/2026' },
+            { name: 'لوح شمسي - E1', lat: 36.8188, lng: 5.7202, temp: 60, status: 'danger', production: 150, lastMaintenance: '01/05/2026' },
+            { name: 'لوح شمسي - E2', lat: 36.8186, lng: 5.7205, temp: 55, status: 'normal', production: 188, lastMaintenance: '09/05/2026' },
+            { name: 'لوح شمسي - E3', lat: 36.8184, lng: 5.7208, temp: 57, status: 'normal', production: 192, lastMaintenance: '09/05/2026' },
+            { name: 'لوح شمسي - E4', lat: 36.8182, lng: 5.7211, temp: 54, status: 'normal', production: 182, lastMaintenance: '09/05/2026' },
+            { name: 'لوح شمسي - E5', lat: 36.8180, lng: 5.7214, temp: 58, status: 'normal', production: 195, lastMaintenance: '09/05/2026' },
+            { name: 'لوح شمسي - F1', lat: 36.8178, lng: 5.7202, temp: 52, status: 'normal', production: 180, lastMaintenance: '10/05/2026' },
+            { name: 'لوح شمسي - F2', lat: 36.8176, lng: 5.7205, temp: 56, status: 'normal', production: 190, lastMaintenance: '10/05/2026' },
+            { name: 'لوح شمسي - F3', lat: 36.8174, lng: 5.7208, temp: 53, status: 'normal', production: 178, lastMaintenance: '10/05/2026' },
+            { name: 'لوح شمسي - F4', lat: 36.8172, lng: 5.7211, temp: 55, status: 'normal', production: 185, lastMaintenance: '11/05/2026' },
+            { name: 'لوح شمسي - F5', lat: 36.8170, lng: 5.7214, temp: 57, status: 'normal', production: 192, lastMaintenance: '11/05/2026' },
+            { name: 'لوح شمسي - G1', lat: 36.8226, lng: 5.7218, temp: 50, status: 'normal', production: 172, lastMaintenance: '11/05/2026' },
+            { name: 'لوح شمسي - G2', lat: 36.8224, lng: 5.7221, temp: 61, status: 'warning', production: 142, lastMaintenance: '01/05/2026' },
+            { name: 'لوح شمسي - G3', lat: 36.8222, lng: 5.7224, temp: 53, status: 'normal', production: 178, lastMaintenance: '12/05/2026' },
+            { name: 'لوح شمسي - G4', lat: 36.8220, lng: 5.7227, temp: 55, status: 'normal', production: 185, lastMaintenance: '12/05/2026' },
+            { name: 'لوح شمسي - G5', lat: 36.8218, lng: 5.7230, temp: 54, status: 'normal', production: 182, lastMaintenance: '12/05/2026' },
+            { name: 'لوح شمسي - H1', lat: 36.8216, lng: 5.7221, temp: 55, status: 'normal', production: 180, lastMaintenance: '12/05/2026' },
+            { name: 'لوح شمسي - H2', lat: 36.8214, lng: 5.7224, temp: 57, status: 'normal', production: 185, lastMaintenance: '13/05/2026' },
+            { name: 'لوح شمسي - H3', lat: 36.8212, lng: 5.7227, temp: 56, status: 'normal', production: 188, lastMaintenance: '13/05/2026' },
+            { name: 'لوح شمسي - H4', lat: 36.8210, lng: 5.7230, temp: 52, status: 'normal', production: 175, lastMaintenance: '13/05/2026' },
+            { name: 'لوح شمسي - H5', lat: 36.8208, lng: 5.7233, temp: 54, status: 'normal', production: 180, lastMaintenance: '13/05/2026' },
+            { name: 'لوح شمسي - I1', lat: 36.8206, lng: 5.7221, temp: 52, status: 'normal', production: 178, lastMaintenance: '14/05/2026' },
+            { name: 'لوح شمسي - I2', lat: 36.8204, lng: 5.7224, temp: 56, status: 'normal', production: 190, lastMaintenance: '14/05/2026' },
+            { name: 'لوح شمسي - I3', lat: 36.8202, lng: 5.7227, temp: 58, status: 'normal', production: 195, lastMaintenance: '14/05/2026' },
+            { name: 'لوح شمسي - I4', lat: 36.8200, lng: 5.7230, temp: 55, status: 'normal', production: 185, lastMaintenance: '15/05/2026' },
+            { name: 'لوح شمسي - I5', lat: 36.8198, lng: 5.7233, temp: 57, status: 'normal', production: 192, lastMaintenance: '15/05/2026' },
+            { name: 'لوح شمسي - J1', lat: 36.8196, lng: 5.7224, temp: 53, status: 'normal', production: 178, lastMaintenance: '15/05/2026' },
+            { name: 'لوح شمسي - J2', lat: 36.8194, lng: 5.7227, temp: 55, status: 'normal', production: 185, lastMaintenance: '15/05/2026' },
+            { name: 'لوح شمسي - J3', lat: 36.8192, lng: 5.7230, temp: 54, status: 'normal', production: 182, lastMaintenance: '16/05/2026' },
+            { name: 'لوح شمسي - J4', lat: 36.8190, lng: 5.7233, temp: 56, status: 'normal', production: 188, lastMaintenance: '16/05/2026' },
+            { name: 'لوح شمسي - J5', lat: 36.8188, lng: 5.7236, temp: 52, status: 'normal', production: 175, lastMaintenance: '16/05/2026' }
+        ];
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            if (event && event.target) {
+                document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            updateTranslations();
+            if (document.getElementById('appContainer').style.display === 'block') {
+                updateNavMenu();
+                renderCurrentPage();
+                initCalendar();
+                updateNotificationBadge();
+                if (document.getElementById('notificationsPanel').classList.contains('show')) {
+                    renderNotifications();
+                }
+            }
+        }
+
+        function toggleLanguage() {
+            setLanguage(currentLang === 'ar' ? 'fr' : 'ar');
+        }
+
+        function updateTranslations() {
+            const t = translations[currentLang];
+            for (let key in t) {
+                const el = document.getElementById(key);
+                if (el) el.textContent = t[key];
+            }
+        }
+
+        function initApp() {
+            if (!currentUser) return;
+            
+            const t = translations[currentLang];
+            userRole = currentUser.role;
+            
+            citizenReports = JSON.parse(localStorage.getItem('solarReports') || '[]');
+            
+            document.getElementById('userName').textContent = currentUser.firstName + ' ' + currentUser.lastName;
+            document.getElementById('userRole').textContent = userRole === 'tech' ? t.techOption : t.citizenOption;
+            
+            const avatar = document.getElementById('userAvatar');
+            if (userRole === 'citizen') {
+                avatar.classList.add('citizen');
+            } else {
+                avatar.classList.remove('citizen');
+            }
+
+            renderNavMenu();
+            renderCurrentPage();
+            startDataSimulation();
+        }
+
+        function renderNavMenu() {
+            const navMenu = document.getElementById('navMenu');
+            const t = translations[currentLang];
+            
+            if (userRole === 'tech') {
+                navMenu.innerHTML = `
+                    <li class="nav-item"><a class="nav-link active" onclick="navigate('dashboard')"><i class="fas fa-th-large"></i><span>${t.navDashboard}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('reports')"><i class="fas fa-inbox"></i><span>${t.navReports}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('map')"><i class="fas fa-map-marked-alt"></i><span>${t.navMap}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('maintenance')"><i class="fas fa-tools"></i><span>${t.navMaintenance}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('stats')"><i class="fas fa-chart-line"></i><span>${t.navStats}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('docs')"><i class="fas fa-folder-open"></i><span>${t.navDocs}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('profile')"><i class="fas fa-user"></i><span>${t.navProfile}</span></a></li>
+                `;
+                document.getElementById('statusBar').style.display = 'flex';
+            } else {
+                navMenu.innerHTML = `
+                    <li class="nav-item"><a class="nav-link active" onclick="navigate('citizenDashboard')"><i class="fas fa-home"></i><span>${t.navDashboard}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('citizenReport')"><i class="fas fa-exclamation-circle"></i><span>${t.navCitizenReport}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('myReports')"><i class="fas fa-list"></i><span>${t.myReportsTitle}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('citizenRate')"><i class="fas fa-star"></i><span>${t.navCitizenRate}</span></a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="navigate('citizenProfile')"><i class="fas fa-user"></i><span>${t.navProfile}</span></a></li>
+                `;
+                document.getElementById('statusBar').style.display = 'none';
+            }
+        }
+
+        function showPage(pageId) {
+            navigate(pageId);
+        }
+
+        function navigate(page) {
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            event.target.closest('.nav-link').classList.add('active');
+            renderPage(page);
+        }
+
+        function renderCurrentPage() {
+            const hash = window.location.hash.replace('#', '') || (userRole === 'tech' ? 'dashboard' : 'citizenDashboard');
+            renderPage(hash);
+        }
+
+        function renderPage(pageId) {
+            const container = document.getElementById('pageContainer');
+            const t = translations[currentLang];
+            document.getElementById('pageTitle').textContent = t.navDashboard;
+
+            if (userRole === 'tech') {
+                switch(pageId) {
+                    case 'dashboard':
+                        document.getElementById('pageTitle').textContent = t.navDashboard;
+                        container.innerHTML = getDashboardHTML();
+                        initCharts();
+                        startDataSimulation();
+                        break;
+                    case 'reports':
+                        document.getElementById('pageTitle').textContent = t.reportsTitle;
+                        container.innerHTML = getReportsHTML();
+                        break;
+                    case 'map':
+                        document.getElementById('pageTitle').textContent = t.navMap;
+                        container.innerHTML = getMapHTML();
+                        setTimeout(initMap, 100);
+                        break;
+                    case 'maintenance':
+                        document.getElementById('pageTitle').textContent = t.navMaintenance;
+                        container.innerHTML = getMaintenanceHTML();
+                        initCalendar();
+                        initInterventions();
+                        break;
+                    case 'stats':
+                        document.getElementById('pageTitle').textContent = t.navStats;
+                        container.innerHTML = getStatsHTML();
+                        setTimeout(initStatsCharts, 100);
+                        break;
+                    case 'ratings':
+                        document.getElementById('pageTitle').textContent = t.navRatings || 'التقييمات';
+                        container.innerHTML = getTechRatingsHTML();
+                        break;
+                    case 'docs':
+                    case 'documents':
+                        document.getElementById('pageTitle').textContent = t.docsTitle;
+                        container.innerHTML = getDocsHTML();
+                        break;
+                    case 'profile':
+                        document.getElementById('pageTitle').textContent = t.profileTitle;
+                        container.innerHTML = getTechProfileHTML();
+                        break;
+                    default:
+                        document.getElementById('pageTitle').textContent = t.navDashboard;
+                        container.innerHTML = getDashboardHTML();
+                        initCharts();
+                }
+            } else {
+                switch(pageId) {
+                    case 'citizenDashboard':
+                        document.getElementById('pageTitle').textContent = t.navDashboard;
+                        container.innerHTML = getCitizenDashboardHTML();
+                        break;
+                    case 'citizenReport':
+                        document.getElementById('pageTitle').textContent = t.navCitizenReport;
+                        container.innerHTML = getCitizenReportHTML();
+                        break;
+                    case 'myReports':
+                        document.getElementById('pageTitle').textContent = t.myReportsTitle;
+                        container.innerHTML = getMyReportsHTML();
+                        break;
+                    case 'citizenRate':
+                        document.getElementById('pageTitle').textContent = t.navCitizenRate;
+                        container.innerHTML = getCitizenRatingHTML();
+                        break;
+                    case 'citizenProfile':
+                        document.getElementById('pageTitle').textContent = t.profileTitle;
+                        container.innerHTML = getCitizenProfileHTML();
+                        break;
+                    default:
+                        document.getElementById('pageTitle').textContent = t.navDashboard;
+                        container.innerHTML = getCitizenDashboardHTML();
+                }
+            }
+        }
+
+        function getDashboardHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span id="performanceTrend">+2.5%</span>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="performanceValue">94.7%</div>
+                            <div class="stat-label" id="performanceLabel">${t.performanceLabel}</div>
+                            <div class="sensor-data">
+                                <div class="sensor-item">
+                                    <i class="fas fa-thermometer-half"></i>
+                                    <p>الحرارة</p>
+                                    <span id="tempValue">45°C</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-sun"></i>
+                                    <p>الإشعاع</p>
+                                    <span id="radiationValue">850 W/m²</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    <p>الكفاءة</p>
+                                    <span id="efficiencyValue">18.2%</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-battery-full"></i>
+                                    <p>الشحن</p>
+                                    <span id="batteryValue">87%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card blue">
+                            <div class="stat-header">
+                                <div class="stat-icon blue">
+                                    <i class="fas fa-energy"></i>
+                                </div>
+                                <div class="stat-trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span id="energyTrend">+12%</span>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="energyValue">2,847 kWh</div>
+                            <div class="stat-label" id="energyLabel">${t.energyLabel}</div>
+                            <div class="sensor-data">
+                                <div class="sensor-item">
+                                    <i class="fas fa-clock"></i>
+                                    <p>الذروة</p>
+                                    <span id="peakTime">12:30</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <p>هذا الشهر</p>
+                                    <span id="monthlyEnergy">78,450 kWh</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-leaf"></i>
+                                    <p>الوفورات</p>
+                                    <span id="savings">12,450 MAD</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-tree"></i>
+                                    <p>CO2 توفير</p>
+                                    <span id="co2">4.2 طن</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card green">
+                            <div class="stat-header">
+                                <div class="stat-icon green">
+                                    <i class="fas fa-temperature-low"></i>
+                                </div>
+                                <div class="stat-trend down">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>-3°C</span>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="tempValue2">45°C</div>
+                            <div class="stat-label" id="tempLabel">${t.tempLabel}</div>
+                            <div class="sensor-data">
+                                <div class="sensor-item">
+                                    <i class="fas fa-thermometer-full"></i>
+                                    <p>الأقصى</p>
+                                    <span id="maxTemp">68°C</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-thermometer-empty"></i>
+                                    <p>الحد الأدنى</p>
+                                    <span id="minTemp">32°C</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-fan"></i>
+                                    <p>التبريد</p>
+                                    <span id="coolingStatus">نشط</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <p>التحذيرات</p>
+                                    <span id="tempWarnings">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card red">
+                            <div class="stat-header">
+                                <div class="stat-icon red">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                </div>
+                                <div class="stat-trend down">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>-1</span>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="faultsValue">2</div>
+                            <div class="stat-label" id="faultsLabel">${t.faultsLabel}</div>
+                            <div class="sensor-data">
+                                <div class="sensor-item">
+                                    <i class="fas fa-wrench"></i>
+                                    <p>قيد الإصلاح</p>
+                                    <span id="repairing">2</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <p>تم الإصلاح</p>
+                                    <span id="repaired">15</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <p>الصيانة التالية</p>
+                                    <span id="nextMaintenance">15/05</span>
+                                </div>
+                                <div class="sensor-item">
+                                    <i class="fas fa-clock"></i>
+                                    <p>متوسط الإصلاح</p>
+                                    <span id="avgRepair">2.5 ساعة</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title">
+                        <i class="fas fa-bell"></i>
+                        <span id="alertsTitle">${t.alertsTitle}</span>
+                    </h2>
+
+                    <div class="alert-container">
+                        <div class="alert-card normal">
+                            <div class="alert-header">
+                                <h3 id="alert1Title">${t.alert1Title}</h3>
+                                <div class="alert-status normal">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span id="alert1Status">${t.alert1Status}</span>
+                                </div>
+                            </div>
+                            <div class="alert-body">
+                                <p id="alert1Body">${t.alert1Body}</p>
+                                <div class="alert-timestamp" id="alert1Time">${t.alert1Time}</div>
+                            </div>
+                        </div>
+
+                        <div class="alert-card warning">
+                            <div class="alert-header">
+                                <h3 id="alert2Title">${t.alert2Title}</h3>
+                                <div class="alert-status warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span id="alert2Status">${t.alert2Status}</span>
+                                </div>
+                            </div>
+                            <div class="alert-body">
+                                <p id="alert2Body">${t.alert2Body}</p>
+                                <div class="alert-timestamp" id="alert2Time">${t.alert2Time}</div>
+                            </div>
+                        </div>
+
+                        <div class="alert-card danger">
+                            <div class="alert-header">
+                                <h3 id="alert3Title">${t.alert3Title}</h3>
+                                <div class="alert-status danger">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span id="alert3Status">${t.alert3Status}</span>
+                                </div>
+                            </div>
+                            <div class="alert-body">
+                                <p id="alert3Body">${t.alert3Body}</p>
+                                <div class="alert-timestamp" id="alert3Time">${t.alert3Time}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-area"></i> <span id="productionChartTitle">${t.productionChartTitle}</span></h3>
+                            <canvas id="productionChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> <span id="statusChartTitle">${t.statusChartTitle}</span></h3>
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getReportsHTML() {
+            const t = translations[currentLang];
+            const newCount = citizenReports.filter(r => r.status === 'new').length;
+            document.getElementById('alertCount').textContent = newCount;
+            
+            let reportsHTML = '';
+            
+            if (citizenReports.length === 0) {
+                reportsHTML = `
+                    <div class="no-reports">
+                        <i class="fas fa-inbox"></i>
+                        <p>${t.noReports}</p>
+                    </div>
+                `;
+            } else {
+                reportsHTML = citizenReports.map((report, index) => `
+                    <div class="citizen-report-card ${report.status}">
+                        <div class="report-header">
+                            <span class="report-title">${report.panelName}</span>
+                            <span class="status-badge ${report.status}">${t[report.status] || report.status}</span>
+                        </div>
+                        <div class="report-meta">
+                            <span><i class="fas fa-user"></i> ${report.name}</span>
+                            <span><i class="fas fa-tag"></i> ${report.faultType}</span>
+                            <span><i class="fas fa-clock"></i> ${report.date}</span>
+                            ${report.phone ? `<span><i class="fas fa-phone"></i> ${report.phone}</span>` : ''}
+                        </div>
+                        <p class="report-description">${report.description}</p>
+                        ${report.notes && report.notes.length > 0 ? `
+                            <div class="report-timeline" style="margin-top: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-comments"></i> ${t.reportHistory}</h4>
+                                ${report.notes.map(note => `
+                                    <div class="timeline-item">
+                                        <div class="timeline-dot completed"></div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-title">${note.author}</div>
+                                            <div class="timeline-date">${new Date(note.date).toLocaleString('ar-SA')}</div>
+                                            <div class="timeline-note">${note.text}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        ${report.status === 'new' || report.status === 'inProgress' ? `
+                            <div class="update-form" style="margin-top: 15px;">
+                                <h4><i class="fas fa-edit"></i> ${t.updateStatus}</h4>
+                                <select id="statusSelect_${index}">
+                                    <option value="inProgress" ${report.status === 'inProgress' ? 'selected' : ''}>${t.inProgress}</option>
+                                    <option value="resolved" ${report.status === 'resolved' ? 'selected' : ''}>${t.resolved}</option>
+                                </select>
+                                <textarea id="techNote_${index}" placeholder="${t.notePlaceholder}"></textarea>
+                                <div class="update-actions">
+                                    <button class="btn-update accept" onclick="updateReportWithNote(${index})">
+                                        <i class="fas fa-save"></i> ${t.submitReportBtn}
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div style="margin-top: 10px; text-align: left;">
+                            <button onclick="deleteReport(${index})" style="background: var(--danger); color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px;">
+                                <i class="fas fa-trash"></i> ${currentLang === 'ar' ? 'حذف' : 'Supprimer'}
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            return `
+                <div class="page active">
+                    <div class="reports-container">
+                        <div class="reports-header">
+                            <h3><i class="fas fa-inbox"></i> <span id="reportsTitle">${t.reportsTitle}</span></h3>
+                            ${newCount > 0 ? `<span class="report-count">${newCount} ${t.reportsCount}</span>` : ''}
+                        </div>
+                        ${reportsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTechRatingsHTML() {
+            const t = translations[currentLang];
+            const totalRatings = ratings.length;
+            const avgRating = totalRatings > 0 ? (ratings.reduce((sum, r) => sum + r.rating, 0) / totalRatings).toFixed(1) : 0;
+            const fiveStars = ratings.filter(r => r.rating === 5).length;
+            const fourStars = ratings.filter(r => r.rating === 4).length;
+            const threeStars = ratings.filter(r => r.rating === 3).length;
+            const twoStars = ratings.filter(r => r.rating === 2).length;
+            const oneStar = ratings.filter(r => r.rating === 1).length;
+            
+            let ratingsHTML = '';
+            
+            if (ratings.length === 0) {
+                ratingsHTML = `
+                    <div class="no-reports">
+                        <i class="fas fa-star"></i>
+                        <p>${currentLang === 'ar' ? 'لا توجد تقييمات بعد' : 'Aucune évaluation pour le moment'}</p>
+                    </div>
+                `;
+            } else {
+                ratingsHTML = ratings.map(r => `
+                    <div class="citizen-report-card ${r.rating >= 4 ? 'resolved' : r.rating >= 3 ? '' : 'warning'}" style="margin-bottom: 15px;">
+                        <div class="report-header">
+                            <span class="report-title">${r.userName}</span>
+                            <div style="display: flex; gap: 5px;">
+                                ${Array(5).fill(0).map((_, i) => `<i class="fas fa-star" style="color: ${i < r.rating ? '#FFD700' : '#E5E7EB'}"></i>`).join('')}
+                            </div>
+                        </div>
+                        <p style="color: var(--gray); margin: 10px 0;">${r.comment || (currentLang === 'ar' ? 'بدون تعليق' : 'Sans commentaire')}</p>
+                        <span class="my-report-date">${r.date}</span>
+                    </div>
+                `).join('');
+            }
+            
+            return `
+                <div class="page active">
+                    <div class="dashboard-grid" style="margin-bottom: 25px;">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${avgRating}</div>
+                            <div class="stat-label">${currentLang === 'ar' ? 'متوسط التقييم' : 'Moyenne des évaluations'}</div>
+                            <div style="text-align: center; margin-top: 10px; color: #FFD700; font-size: 24px;">
+                                ${Array(5).fill(0).map((_, i) => `<i class="fas fa-star"></i>`).join('')}
+                            </div>
+                        </div>
+                        <div class="stat-card blue">
+                            <div class="stat-header">
+                                <div class="stat-icon blue">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${totalRatings}</div>
+                            <div class="stat-label">${currentLang === 'ar' ? 'عدد التقييمات' : 'Nombre d\'évaluations'}</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-header">
+                                <div class="stat-icon green">
+                                    <i class="fas fa-thumbs-up"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${fiveStars + fourStars}</div>
+                            <div class="stat-label">${currentLang === 'ar' ? 'تقييمات إيجابية' : 'Évaluations positives'}</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-header">
+                                <div class="stat-icon red">
+                                    <i class="fas fa-thumbs-down"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${oneStar + twoStars}</div>
+                            <div class="stat-label">${currentLang === 'ar' ? 'تقييمات سلبية' : 'Évaluations négatives'}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); margin-bottom: 25px;">
+                        <h3 style="margin-bottom: 20px; color: var(--dark);"><i class="fas fa-chart-bar"></i> ${currentLang === 'ar' ? 'تفاصيل التقييمات' : 'Détails des évaluations'}</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                            <div style="text-align: center; padding: 15px; background: var(--light); border-radius: 10px;">
+                                <div style="font-size: 24px; color: #FFD700;">★★★★★</div>
+                                <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">${fiveStars}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${currentLang === 'ar' ? '5 نجوم' : '5 étoiles'}</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: var(--light); border-radius: 10px;">
+                                <div style="font-size: 24px; color: #FFD700;">★★★★☆</div>
+                                <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">${fourStars}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${currentLang === 'ar' ? '4 نجوم' : '4 étoiles'}</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: var(--light); border-radius: 10px;">
+                                <div style="font-size: 24px; color: #FFD700;">★★★☆☆</div>
+                                <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">${threeStars}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${currentLang === 'ar' ? '3 نجوم' : '3 étoiles'}</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: var(--light); border-radius: 10px;">
+                                <div style="font-size: 24px; color: #FFD700;">★★☆☆☆</div>
+                                <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">${twoStars}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${currentLang === 'ar' ? '2 نجم' : '2 étoiles'}</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: var(--light); border-radius: 10px;">
+                                <div style="font-size: 24px; color: #FFD700;">★☆☆☆☆</div>
+                                <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">${oneStar}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${currentLang === 'ar' ? '1 نجم' : '1 étoile'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.08);">
+                        <h3 style="margin-bottom: 20px; color: var(--dark);"><i class="fas fa-list"></i> ${currentLang === 'ar' ? 'قائمة التقييمات' : 'Liste des évaluations'}</h3>
+                        ${ratingsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCitizenDashboardHTML() {
+            const t = translations[currentLang];
+            const myReports = citizenReports.filter(r => r.userId === currentUser?.id);
+            const newCount = myReports.filter(r => r.status === 'new').length;
+            const inProgressCount = myReports.filter(r => r.status === 'inProgress').length;
+            const resolvedCount = myReports.filter(r => r.status === 'resolved').length;
+            
+            return `
+                <div class="page active">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon orange">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${myReports.length}</div>
+                            <div class="stat-label">${t.myReportsTitle}</div>
+                        </div>
+                        <div class="stat-card blue">
+                            <div class="stat-header">
+                                <div class="stat-icon blue">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${inProgressCount}</div>
+                            <div class="stat-label">${t.inProgress}</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-header">
+                                <div class="stat-icon green">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value">${resolvedCount}</div>
+                            <div class="stat-label">${t.resolved}</div>
+                        </div>
+                    </div>
+                    <div class="citizen-card">
+                        <h3><i class="fas fa-info-circle"></i> ${currentLang === 'ar' ? 'معلومات الحساب' : 'Informations du compte'}</h3>
+                        <p style="color: var(--gray); margin: 10px 0;"><strong>${t.citizenNameLabel || 'الاسم'}:</strong> ${currentUser?.firstName || ''} ${currentUser?.lastName || ''}</p>
+                        <p style="color: var(--gray); margin: 10px 0;"><strong>${t.registerEmailLabel || 'البريد'}:</strong> ${currentUser?.email || ''}</p>
+                        <p style="color: var(--gray); margin: 10px 0;"><strong>${t.phoneLabel || 'الهاتف'}:</strong> ${currentUser?.phone || ''}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getMyReportsHTML() {
+            const t = translations[currentLang];
+            const myReports = citizenReports.filter(r => r.userId === currentUser?.id);
+            
+            let reportsHTML = '';
+            
+            if (myReports.length === 0) {
+                reportsHTML = `
+                    <div class="no-reports">
+                        <i class="fas fa-inbox"></i>
+                        <p>${t.noReports}</p>
+                    </div>
+                `;
+            } else {
+                reportsHTML = myReports.map((report, idx) => {
+                    const realIndex = citizenReports.findIndex(r => r.dateISO === report.dateISO && r.userId === currentUser?.id);
+                    return `
+                    <div class="my-report-item ${report.status}">
+                        <div class="my-report-header">
+                            <span class="my-report-title">${report.panelName}</span>
+                            <span class="my-report-date">${report.date}</span>
+                        </div>
+                        <div class="my-report-type">
+                            <i class="fas fa-tag"></i> ${report.faultType}
+                        </div>
+                        <p style="color: var(--gray); font-size: 14px; margin: 10px 0;">${report.description}</p>
+                        <span class="my-report-status ${report.status}">${t[report.status] || report.status}</span>
+                        ${report.notes && report.notes.length > 0 ? `
+                            <div class="report-timeline" style="margin-top: 15px;">
+                                <h4 style="color: var(--dark); font-size: 14px; margin-bottom: 10px;">${t.reportHistory}</h4>
+                                ${report.notes.map(note => `
+                                    <div class="timeline-item">
+                                        <div class="timeline-dot completed"></div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-title">${note.author}</div>
+                                            <div class="timeline-date">${new Date(note.date).toLocaleString('ar-SA')}</div>
+                                            <div class="timeline-note">${note.text}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        <div style="margin-top: 10px; text-align: left;">
+                            <button onclick="deleteMyReport(${realIndex})" style="background: var(--danger); color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 12px;">
+                                <i class="fas fa-trash"></i> ${currentLang === 'ar' ? 'حذف' : 'Supprimer'}
+                            </button>
+                        </div>
+                    </div>
+                `}).join('');
+            }
+            
+            return `
+                <div class="page active">
+                    <div class="my-reports-card">
+                        <h3><i class="fas fa-list"></i> ${t.myReportsTitle}</h3>
+                        ${reportsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCitizenProfileHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="profile-section">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="profile-info">
+                                <h3>${currentUser?.firstName || ''} ${currentUser?.lastName || ''}</h3>
+                                <p>${currentUser?.email || ''}</p>
+                                <span class="profile-badge citizen">${t.citizenOption || 'مواطن'}</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-user"></i> ${currentLang === 'ar' ? 'الاسم الكامل' : 'Nom complet'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.firstName || ''} ${currentUser?.lastName || ''}</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-envelope"></i> ${t.registerEmailLabel || 'البريد الإلكتروني'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.email || ''}</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-phone"></i> ${t.phoneLabel || 'رقم الهاتف'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.phone || ''}</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-calendar"></i> ${currentLang === 'ar' ? 'تاريخ التسجيل' : 'Date d\'inscription'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.createdAt ? new Date(currentUser.createdAt).toLocaleDateString('ar-SA') : ''}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTechProfileHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="profile-section">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                            <div class="profile-info">
+                                <h3>${currentUser?.firstName || ''} ${currentUser?.lastName || ''}</h3>
+                                <p>${currentUser?.email || ''}</p>
+                                <span class="profile-badge tech">${t.techOption || 'تقني'}</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-user"></i> ${currentLang === 'ar' ? 'الاسم الكامل' : 'Nom complet'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.firstName || ''} ${currentUser?.lastName || ''}</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-envelope"></i> ${t.registerEmailLabel || 'البريد الإلكتروني'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.email || ''}</p>
+                            </div>
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-phone"></i> ${t.phoneLabel || 'رقم الهاتف'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.phone || ''}</p>
+                            </div>
+                            ${currentUser?.specialty ? `
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-tools"></i> ${t.specialtyLabel || 'التخصص'}</h4>
+                                <p style="color: var(--gray);">${currentUser.specialty === 'electrical' ? (currentLang === 'ar' ? 'كهرباء' : 'Électricité') : 
+                                    currentUser.specialty === 'electronic' ? (currentLang === 'ar' ? 'إلكترونيك' : 'Électronique') : 
+                                    currentUser.specialty === 'mechanical' ? (currentLang === 'ar' ? 'ميكانيك' : 'Mécanique') : 
+                                    (currentLang === 'ar' ? 'عام' : 'Général')}</p>
+                            </div>
+                            ` : ''}
+                            ${currentUser?.license ? `
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-id-card"></i> ${t.licenseLabel || 'رقم الرخصة'}</h4>
+                                <p style="color: var(--gray);">${currentUser.license}</p>
+                            </div>
+                            ` : ''}
+                            <div style="padding: 15px; background: var(--light); border-radius: 10px;">
+                                <h4 style="color: var(--dark); margin-bottom: 10px;"><i class="fas fa-calendar"></i> ${currentLang === 'ar' ? 'تاريخ التسجيل' : 'Date d\'inscription'}</h4>
+                                <p style="color: var(--gray);">${currentUser?.createdAt ? new Date(currentUser.createdAt).toLocaleDateString('ar-SA') : ''}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getMapHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="map-container">
+                        <h2 class="section-title">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span id="mapTitle">${t.mapTitle}</span>
+                        </h2>
+                        <p id="mapDesc" style="color: var(--gray); margin-bottom: 20px;">
+                            ${t.mapDesc}
+                        </p>
+                        <div id="map"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getMaintenanceHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="maintenance-grid">
+                        <div class="maintenance-card">
+                            <h3><i class="fas fa-list-alt"></i> <span id="interventionsTitle">${t.interventionsTitle}</span></h3>
+                            <table class="maintenance-table">
+                                <thead>
+                                    <tr>
+                                        <th id="tableId">${t.tableId}</th>
+                                        <th id="tableLocation">${t.tableLocation}</th>
+                                        <th id="tableType">${t.tableType}</th>
+                                        <th id="tableStatus">${t.tableStatus}</th>
+                                        <th id="tableDate">${t.tableDate}</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="interventionsTable">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <h3><i class="fas fa-calendar-alt"></i> <span id="calendarTitle">${t.calendarTitle}</span></h3>
+                                <div>
+                                    <button class="btn-login" style="padding: 10px 20px; font-size: 14px;" onclick="prevMonth()">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                    <span id="currentMonth" style="margin: 0 15px; font-weight: 600;">مايو 2026</span>
+                                    <button class="btn-login" style="padding: 10px 20px; font-size: 14px;" onclick="nextMonth()">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="calendar-grid" id="calendarGrid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getStatsHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-line"></i> <span id="monthlyChartTitle">${t.monthlyChartTitle}</span></h3>
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-bar"></i> <span id="faultsChartTitle">${t.faultsChartTitle}</span></h3>
+                            <canvas id="faultsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-plug"></i> <span id="consumptionChartTitle">${t.consumptionChartTitle}</span></h3>
+                            <canvas id="consumptionChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3><i class="fas fa-tachometer-alt"></i> <span id="performanceChartTitle">${t.performanceChartTitle}</span></h3>
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getDocsHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <h2 class="section-title">
+                        <i class="fas fa-folder-open"></i>
+                        <span id="docsTitle">${t.docsTitle}</span>
+                    </h2>
+                    <div class="documents-grid">
+                        <div class="document-card" onclick="openDocument('report1')">
+                            <div class="document-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="document-info">
+                                <h4>التقرير الشهري - أبريل 2026</h4>
+                                <p>تقرير تقني شامل عن أداء المنظومة</p>
+                            </div>
+                        </div>
+                        <div class="document-card" onclick="openDocument('report2')">
+                            <div class="document-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="document-info">
+                                <h4>تقرير الصيانة الربع سنوي</h4>
+                                <p>تفاصيل عمليات الصيانة المنفذة</p>
+                            </div>
+                        </div>
+                        <div class="document-card" onclick="openDocument('law1')">
+                            <div class="document-icon">
+                                <i class="fas fa-gavel"></i>
+                            </div>
+                            <div class="document-info">
+                                <h4>قانون الطاقة المتجددة 2024</h4>
+                                <p>التنظيمات والقوانين المتعلقة بالطاقة الشمسية</p>
+                            </div>
+                        </div>
+                        <div class="document-card" onclick="openDocument('manual1')">
+                            <div class="document-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="document-info">
+                                <h4>دليل المستخدم التقني</h4>
+                                <p>إرشادات تشغيل المنظومة وصيانتها</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCitizenReportHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="citizen-container">
+                        <div class="citizen-card">
+                            <h3><i class="fas fa-exclamation-circle"></i> <span id="citizenReportTitle">${t.citizenReportTitle}</span></h3>
+                            <p style="color: var(--gray); margin-bottom: 25px;" id="citizenReportDesc">${t.citizenReportDesc}</p>
+                            
+                            <form class="report-form" onsubmit="submitCitizenReport(event)">
+                                <div class="form-group">
+                                    <label>${t.panelNameLabel}</label>
+                                    <input type="text" id="panelNameInput" placeholder="${t.panelNamePlaceholder}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>${t.faultDescLabel}</label>
+                                    <textarea id="faultDescInput" placeholder="${t.faultDescPlaceholder}" required></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn-submit">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span id="submitReportBtn">${t.submitReportBtn}</span>
+                                </button>
+                            </form>
+                            
+                            <div class="rating-success" id="reportSuccess">
+                                <i class="fas fa-check-circle"></i>
+                                <h4 id="reportSuccessTitle">${t.reportSuccessTitle}</h4>
+                                <p id="reportSuccessText">${t.reportSuccessText}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCitizenRatingHTML() {
+            const t = translations[currentLang];
+            return `
+                <div class="page active">
+                    <div class="citizen-container">
+                        <div class="citizen-card" id="ratingCard">
+                            <h3><i class="fas fa-star"></i> <span id="ratingTitle">${t.ratingTitle}</span></h3>
+                            <p style="color: var(--gray); margin-bottom: 25px;" id="ratingDesc">${t.ratingDesc}</p>
+                            
+                            <div class="rating-container">
+                                <p class="rating-label" id="ratingLabel">${t.ratingLabel}</p>
+                                <div class="star-rating">
+                                    <i class="fas fa-star star" onclick="setRating(1)"></i>
+                                    <i class="fas fa-star star" onclick="setRating(2)"></i>
+                                    <i class="fas fa-star star" onclick="setRating(3)"></i>
+                                    <i class="fas fa-star star" onclick="setRating(4)"></i>
+                                    <i class="fas fa-star star" onclick="setRating(5)"></i>
+                                </div>
+                                
+                                <div class="rating-comment">
+                                    <label id="ratingCommentLabel">${t.ratingCommentLabel}</label>
+                                    <textarea id="ratingCommentInput" placeholder="${t.ratingCommentPlaceholder}"></textarea>
+                                </div>
+                                
+                                <button class="btn-submit" onclick="submitRating()" style="margin-top: 20px;">
+                                    <i class="fas fa-check"></i>
+                                    <span id="submitRatingBtn">${t.submitRatingBtn}</span>
+                                </button>
+                            </div>
+                            
+                            <div class="rating-success" id="ratingSuccess">
+                                <i class="fas fa-check-circle"></i>
+                                <h4 id="ratingSuccessTitle">${t.ratingSuccessTitle}</h4>
+                                <p id="ratingSuccessText">${t.ratingSuccessText}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function submitRating() {
+            if (currentRating === 0) {
+                alert(currentLang === 'ar' ? 'الرجاء اختيار تقييم' : 'Veuillez sélectionner une évaluation');
+                return;
+            }
+            
+            const comment = document.getElementById('ratingCommentInput').value;
+            const newRating = {
+                id: 'rating_' + Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.firstName + ' ' + currentUser.lastName,
+                rating: currentRating,
+                comment: comment,
+                date: new Date().toLocaleDateString('ar-DZ'),
+                dateISO: new Date().toISOString()
+            };
+            
+            ratings.push(newRating);
+            localStorage.setItem('solarRatings', JSON.stringify(ratings));
+            
+            addNotification(
+                'تقييم جديد من مواطن',
+                `${newRating.userName}قام بتقييم ${currentRating} نجوم`,
+                'new-report',
+                'tech'
+            );
+            
+            document.querySelector('.rating-container').style.display = 'none';
+            document.getElementById('ratingSuccess').classList.add('show');
+            
+            setTimeout(() => {
+                currentRating = 0;
+                document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+                document.getElementById('ratingCommentInput').value = '';
+                document.getElementById('ratingSuccess').classList.remove('show');
+                document.querySelector('.rating-container').style.display = 'block';
+            }, 3000);
+        }
+
+        function submitCitizenReport(e) {
+            e.preventDefault();
+            
+            const report = {
+                userId: currentUser.id,
+                name: currentUser.firstName + ' ' + currentUser.lastName,
+                phone: currentUser.phone || '',
+                panelName: document.getElementById('panelNameInput').value,
+                faultType: document.getElementById('faultDescInput').value.substring(0, 30),
+                description: document.getElementById('faultDescInput').value,
+                date: new Date().toLocaleDateString('ar-DZ'),
+                dateISO: new Date().toISOString(),
+                status: 'new'
+            };
+            
+            citizenReports.push(report);
+            localStorage.setItem('solarReports', JSON.stringify(citizenReports));
+            
+            addNotification(
+                'بلاغ جديد من مواطن',
+                `${report.name} أبلغ عن: ${report.panelName}`,
+                'new-report',
+                'tech'
+            );
+            
+            document.querySelector('.report-form').style.display = 'none';
+            document.getElementById('reportSuccess').style.display = 'block';
+            
+            setTimeout(() => {
+                document.getElementById('panelNameInput').value = '';
+                document.getElementById('faultTypeSelect').value = '';
+                document.getElementById('faultDescInput').value = '';
+                document.getElementById('reportSuccess').style.display = 'none';
+                document.querySelector('.report-form').style.display = 'block';
+            }, 3000);
+        }
+
+        function updateReportStatus(index, status, note = '') {
+            const report = citizenReports[index];
+            const oldStatus = report.status;
+            citizenReports[index].status = status;
+            if (note) {
+                if (!citizenReports[index].notes) citizenReports[index].notes = [];
+                citizenReports[index].notes.push({
+                    text: note,
+                    date: new Date().toISOString(),
+                    author: currentUser.firstName + ' ' + currentUser.lastName
+                });
+            }
+            citizenReports[index].lastUpdate = new Date().toISOString();
+            localStorage.setItem('solarReports', JSON.stringify(citizenReports));
+            
+            const statusText = status === 'inProgress' ? 'قيد المعالجة' : status === 'resolved' ? 'تم الحل' : 'جديد';
+            addNotification(
+                'تحديث حالة البلاغ',
+                `تم تحديث حالة بلاغك "${report.panelName}" إلى: ${statusText}`,
+                'status-update',
+                'citizen'
+            );
+            
+            renderPage('reports');
+        }
+
+        function updateReportWithNote(index) {
+            const note = document.getElementById('techNote_' + index).value;
+            const status = document.getElementById('statusSelect_' + index).value;
+            if (!note.trim()) {
+                alert(currentLang === 'ar' ? 'الرجاء إضافة ملاحظة' : 'Veuillez ajouter une note');
+                return;
+            }
+            updateReportStatus(index, status, note);
+        }
+
+        function deleteReport(index) {
+            if (confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف هذا البلاغ؟' : 'Êtes-vous sûr de vouloir supprimer ce signalement?')) {
+                const report = citizenReports[index];
+                if (userRole === 'tech') {
+                    addNotification(
+                        'حذف بلاغ',
+                        `تم حذف بلاغ: ${report.panelName}`,
+                        'status-update',
+                        'citizen'
+                    );
+                }
+                citizenReports.splice(index, 1);
+                localStorage.setItem('solarReports', JSON.stringify(citizenReports));
+                renderPage('reports');
+            }
+        }
+
+        function deleteMyReport(index) {
+            if (confirm(currentLang === 'ar' ? 'هل أنت متأكد من حذف هذا البلاغ؟' : 'Êtes-vous sûr de vouloir supprimer ce signalement?')) {
+                citizenReports.splice(index, 1);
+                localStorage.setItem('solarReports', JSON.stringify(citizenReports));
+                renderPage('myReports');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function refreshData() {
+            generateFakeData();
+        }
+
+        function initCharts() {
+            const productionCtx = document.getElementById('productionChart')?.getContext('2d');
+            if (productionCtx) {
+                charts.production = new Chart(productionCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['6:00', '8:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'الإنتاج (kWh)' : 'Production (kWh)',
+                            data: [120, 380, 650, 890, 780, 520, 280, 85],
+                            borderColor: '#FF6B00',
+                            backgroundColor: 'rgba(255,107,0,0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            const statusCtx = document.getElementById('statusChart')?.getContext('2d');
+            if (statusCtx) {
+                charts.status = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [currentLang === 'ar' ? 'نشط' : 'Actif', currentLang === 'ar' ? 'تحذير' : 'Avertissement', currentLang === 'ar' ? 'عطل' : 'Panne'],
+                        datasets: [{
+                            data: [18, 3, 1],
+                            backgroundColor: ['#00C853', '#FFB300', '#FF1744']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        function initStatsCharts() {
+            const monthlyCtx = document.getElementById('monthlyChart')?.getContext('2d');
+            if (monthlyCtx) {
+                charts.monthly = new Chart(monthlyCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو'],
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'الإنتاج (MWh)' : 'Production (MWh)',
+                            data: [62, 58, 71, 78, 45],
+                            backgroundColor: '#0066CC'
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+
+            const faultsCtx = document.getElementById('faultsChart')?.getContext('2d');
+            if (faultsCtx) {
+                charts.faults = new Chart(faultsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'],
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'الأعطال' : 'Pannes',
+                            data: [3, 2, 4, 2],
+                            borderColor: '#FF1744',
+                            backgroundColor: 'rgba(255,23,68,0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+
+            const consumptionCtx = document.getElementById('consumptionChart')?.getContext('2d');
+            if (consumptionCtx) {
+                charts.consumption = new Chart(consumptionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'],
+                        datasets: [
+                            {
+                                label: currentLang === 'ar' ? 'الإنتاج' : 'Production',
+                                data: [280, 310, 295, 320, 275, 180, 150],
+                                backgroundColor: '#FF6B00'
+                            },
+                            {
+                                label: currentLang === 'ar' ? 'الاستهلاك' : 'Consommation',
+                                data: [220, 240, 235, 260, 210, 150, 130],
+                                backgroundColor: '#0066CC'
+                            }
+                        ]
+                    },
+                    options: { responsive: true }
+                });
+            }
+
+            const perfCtx = document.getElementById('performanceChart')?.getContext('2d');
+            if (perfCtx) {
+                charts.performance = new Chart(perfCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو'],
+                        datasets: [{
+                            label: currentLang === 'ar' ? 'نسبة الأداء %' : 'Performance %',
+                            data: [91, 89, 93, 95, 94],
+                            borderColor: '#00C853',
+                            backgroundColor: 'rgba(0,200,83,0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            }
+        }
+
+        function initMap() {
+            const mapElement = document.getElementById('map');
+            if (!mapElement) return;
+            
+            map = L.map('map').setView([36.818, 5.722], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            L.polygon(polygonCoords, {
+                color: '#FF6B00',
+                fillColor: '#FF6B00',
+                fillOpacity: 0.15,
+                weight: 3
+            }).addTo(map).bindPopup(currentLang === 'ar' ? 'منطقة المشروع' : 'Zone du projet');
+
+            L.polygon(polygonCoords, {
+                color: '#FF6B00',
+                fillColor: 'transparent',
+                weight: 2,
+                dashArray: '10, 10'
+            }).addTo(map);
+
+            solarSites.forEach(site => {
+                const color = site.status === 'normal' ? '#00C853' : site.status === 'warning' ? '#FFB300' : '#FF1744';
+                const marker = L.circleMarker([site.lat, site.lng], {
+                    radius: 6,
+                    fillColor: color,
+                    color: '#fff',
+                    weight: 1,
+                    fillOpacity: 0.9
+                }).addTo(map);
+
+                marker.bindPopup(`
+                    <div style="min-width: 200px;">
+                        <h3 style="margin: 0 0 10px; color: #1A1A2E;">${site.name}</h3>
+                        <p style="margin: 5px 0;"><strong>${currentLang === 'ar' ? 'الحرارة' : 'Température'}:</strong> ${site.temp}°C</p>
+                        <p style="margin: 5px 0;"><strong>${currentLang === 'ar' ? 'الحالة' : 'État'}:</strong> 
+                            <span style="color: ${color};">${site.status === 'normal' ? (currentLang === 'ar' ? 'نشط' : 'Actif') : site.status === 'warning' ? (currentLang === 'ar' ? 'تحذير' : 'Avertissement') : (currentLang === 'ar' ? 'خطر' : 'Danger')}</span>
+                        </p>
+                        <p style="margin: 5px 0;"><strong>${currentLang === 'ar' ? 'الإنتاج' : 'Production'}:</strong> ${site.production} kWh</p>
+                        <p style="margin: 5px 0;"><strong>${currentLang === 'ar' ? 'آخر صيانة' : 'Dernière maintenance'}:</strong> ${site.lastMaintenance}</p>
+                    </div>
+                `);
+            });
+        }
+
+        function initCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            const months = currentLang === 'ar' ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] : ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            const days = currentLang === 'ar' ? ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+            
+            const monthEl = document.getElementById('currentMonth');
+            if (monthEl) monthEl.textContent = `${months[currentMonth]} ${currentYear}`;
+
+            days.forEach(day => {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                dayEl.style.fontWeight = '600';
+                dayEl.textContent = day;
+                grid.appendChild(dayEl);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                dayEl.textContent = i;
+                const dayOfWeek = new Date(currentYear, currentMonth, i).getDay();
+                if (dayOfWeek === 2) {
+                    dayEl.classList.add('has-event');
+                    dayEl.title = currentLang === 'ar' ? 'صيانة دورية' : 'Maintenance préventive';
+                }
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            initCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            initCalendar();
+        }
+
+        function initInterventions() {
+            const interventions = [
+                { id: 1, location: 'لوح شمسي F1', type: currentLang === 'ar' ? 'صيانة دورية' : 'Maintenance préventive', status: 'completed', date: '10/05/2026' },
+                { id: 2, location: 'لوح شمسي C2', type: currentLang === 'ar' ? 'إصلاح عطل' : 'Réparation', status: 'in-progress', date: '12/05/2026' },
+                { id: 3, location: 'لوح شمسي E1', type: currentLang === 'ar' ? 'فحص حرارة' : 'Inspection thermique', status: 'pending', date: '15/05/2026' },
+                { id: 4, location: 'لوح شمسي G2', type: currentLang === 'ar' ? 'تغيير مكون' : 'Remplacement pièce', status: 'pending', date: '18/05/2026' },
+                { id: 5, location: 'لوح شمسي A1', type: currentLang === 'ar' ? 'تنظيف' : 'Nettoyage', status: 'completed', date: '08/05/2026' },
+                { id: 6, location: 'لوح شمسي B3', type: currentLang === 'ar' ? 'صيانة دورية' : 'Maintenance préventive', status: 'in-progress', date: '14/05/2026' }
+            ];
+
+            const tbody = document.getElementById('interventionsTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = interventions.map(i => `
+                <tr>
+                    <td>#${i.id}</td>
+                    <td>${i.location}</td>
+                    <td>${i.type}</td>
+                    <td><span class="status-badge ${i.status}">${i.status === 'completed' ? (currentLang === 'ar' ? 'مكتمل' : 'Terminé') : i.status === 'in-progress' ? (currentLang === 'ar' ? 'قيد التنفيذ' : 'En cours') : (currentLang === 'ar' ? 'معلق' : 'En attente')}</span></td>
+                    <td>${i.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openDocument(docId) {
+            alert(currentLang === 'ar' ? 'جاري فتح الوثيقة...' : 'Ouverture du document...');
+        }
+
+        function generateFakeData() {
+            const performance = (90 + Math.random() * 10).toFixed(1);
+            const energy = Math.floor(2500 + Math.random() * 500);
+            const temp = Math.floor(40 + Math.random() * 20);
+            const faults = Math.floor(Math.random() * 3);
+
+            const perfEl = document.getElementById('performanceValue');
+            if (perfEl) perfEl.textContent = performance + '%';
+            
+            const energyEl = document.getElementById('energyValue');
+            if (energyEl) energyEl.textContent = energy.toLocaleString() + ' kWh';
+            
+            const tempEl = document.getElementById('tempValue');
+            if (tempEl) tempEl.textContent = temp + '°C';
+            
+            const tempEl2 = document.getElementById('tempValue2');
+            if (tempEl2) tempEl2.textContent = temp + '°C';
+            
+            const faultsEl = document.getElementById('faultsValue');
+            if (faultsEl) faultsEl.textContent = faults;
+
+            const radiationEl = document.getElementById('radiationValue');
+            if (radiationEl) radiationEl.textContent = Math.floor(700 + Math.random() * 300) + ' W/m²';
+            
+            const efficiencyEl = document.getElementById('efficiencyValue');
+            if (efficiencyEl) efficiencyEl.textContent = (16 + Math.random() * 4).toFixed(1) + '%';
+        }
+
+        function startDataSimulation() {
+            setInterval(generateFakeData, 5000);
+        }
+
+        window.onload = function() {
+            document.getElementById('loading').style.display = 'none';
+            initAuth();
+        };
+    </script>
+</body>
+</html>
